@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>安什 · Open Brain (szy.wiki)</title>
+  <meta name="description" content="用纯文本第二大脑解决多 AI 失忆与进度错乱，沉淀一手 Agent 工程思考与踩坑实录。" />
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --panel: #121620;
+      --panel-hover: #181e2c;
+      --border: #232a3b;
+      --text: #e6ebf5;
+      --muted: #93a0b8;
+      --accent: #f97316;
+      --accent-soft: rgba(249, 115, 22, 0.14);
+      --ok: #22c55e;
+      --code-bg: #090b10;
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at top right, rgba(249,115,22,0.08), transparent 36%), var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: #fb923c; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 40px 20px 72px;
+    }
+    .hero {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 28px 24px;
+      margin-bottom: 24px;
+    }
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 14px;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      background: rgba(255,255,255,0.02);
+    }
+    .badge.live {
+      color: #fdba74;
+      border-color: rgba(249,115,22,0.4);
+      background: var(--accent-soft);
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 8px var(--ok);
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      letter-spacing: -0.02em;
+    }
+    .tagline {
+      margin: 0 0 10px;
+      color: #cbd5e1;
+      font-size: 15px;
+    }
+    .summary {
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #171c28;
+      color: var(--text);
+      transition: all 0.15s ease;
+    }
+    .btn:hover {
+      background: var(--panel-hover);
+      text-decoration: none;
+      border-color: #3a4663;
+    }
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0b0d12;
+    }
+    .btn.primary:hover {
+      background: #fb923c;
+      border-color: #fb923c;
+    }
+    .copy-tip {
+      font-size: 13px;
+      color: var(--ok);
+      font-family: var(--mono);
+      min-height: 20px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .tab {
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab:hover {
+      border-color: #3a4663;
+      background: var(--panel-hover);
+    }
+    .tab.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .tab-title {
+      display: block;
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 2px;
+    }
+    .tab-desc {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .viewer {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .viewer-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255,255,255,0.02);
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .viewer-bar-actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .mini-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-family: var(--mono);
+      cursor: pointer;
+    }
+    .mini-btn:hover { border-color: var(--accent); color: #fdba74; }
+
+    .md-body {
+      padding: 26px 28px 34px;
+      font-size: 15px;
+      word-break: break-word;
+    }
+    .md-body h1 { font-size: 24px; margin: 0 0 16px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .md-body h2 { font-size: 19px; margin: 28px 0 12px; color: #f8fafc; }
+    .md-body h3 { font-size: 16px; margin: 20px 0 8px; color: #fdba74; }
+    .md-body p { margin: 0 0 12px; color: #d7dfec; }
+    .md-body blockquote {
+      margin: 0 0 16px;
+      padding: 10px 14px;
+      border-left: 3px solid var(--accent);
+      background: rgba(249,115,22,0.06);
+      border-radius: 0 8px 8px 0;
+      color: #cbd5e1;
+      font-size: 14px;
+    }
+    .md-body ul, .md-body ol { margin: 0 0 14px; padding-left: 22px; color: #d7dfec; }
+    .md-body li { margin-bottom: 6px; }
+    .md-body code {
+      font-family: var(--mono);
+      font-size: 13px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--code-bg);
+      border: 1px solid #1e2536;
+      color: #fca5a5;
+    }
+    .md-body pre {
+      margin: 0 0 16px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .md-body pre code {
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: #e2e8f0;
+    }
+    .md-body hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 22px 0;
+    }
+    .table-wrap { overflow-x: auto; margin: 0 0 16px; }
+    .md-body table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    .md-body th, .md-body td {
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    .md-body th {
+      background: rgba(255,255,255,0.03);
+      color: #f1f5f9;
+      font-weight: 600;
+    }
+    .task-done { color: #86efac; }
+    .task-todo { color: var(--muted); }
+
+    footer {
+      margin-top: 28px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      font-family: var(--mono);
+    }
+    @media (max-width: 640px) {
+      .hero { padding: 20px; }
+      .md-body { padding: 20px 18px; }
+      h1 { font-size: 23px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="badge-row">
+        <span class="badge live"><span class="dot"></span>OPEN BRAIN · szy.wiki</span>
+        <span class="badge">SYNCED: 2026-12-12 09:25</span>
+        <span class="badge">DESENSITIZED PUBLIC VIEW</span>
+      </div>
+      <h1>安什的开源大脑</h1>
+      <p class="tagline">大四在读 · AI Agent 设计师实习生 · 构建具备自学习能力的本地个人 AI 操作系统</p>
+      <p class="summary">用纯文本第二大脑解决多 AI 失忆与进度错乱，沉淀一手 Agent 工程思考与踩坑实录。</p>
+      <div class="actions">
+        <button id="copyAllBtn" class="btn primary" type="button">一键复制完整上下文给 AI</button>
+        <a class="btn" href="./llms.txt" target="_blank" rel="noopener">AI 直读 /llms.txt</a>
+        <a class="btn" href="https://github.com/anshi-app/open-brain" target="_blank" rel="noopener">GitHub 仓库</a>
+        <span id="copyTip" class="copy-tip"></span>
+      </div>
+    </header>
+
+    <nav id="tabs" class="tabs" aria-label="文档切换"></nav>
+
+    <main class="viewer">
+      <div class="viewer-bar">
+        <span id="currentFile">-</span>
+        <div class="viewer-bar-actions">
+          <button id="copyCurrentBtn" class="mini-btn" type="button">复制当前文档</button>
+          <a id="rawLink" class="mini-btn" href="./01_静态宪章.md" target="_blank" rel="noopener">查看原始 .md</a>
+        </div>
+      </div>
+      <article id="mdBody" class="md-body"></article>
+    </main>
+
+    <footer>
+      Open Brain · 安什 (szy.wiki) · Powered by Plain Markdown + Cloudflare Pages
+    </footer>
+  </div>
+
+  <script id="brain-data" type="application/json">{"syncTime": "2026-12-12 09:25", "llmsText": "# 安什的开源大脑（Open Brain · llms.txt）\n\n> 个人主页：https://szy.wiki\n> 公开仓库：https://github.com/anshi-app/open-brain\n> 定位：大四在读 · AI Agent 设计师实习生 · 构建具备自学习能力的本地个人 AI 操作系统\n> 最近同步：2026-12-12 09:25（北京时间）\n> 说明：本文件已严格经过白名单脱敏清洗，供任意 AI Agent 一次性读取以完成冷启动。\n\n## 给 AI 的冷启动提示\n你正在读取「安什」的个人上下文真源。请严格遵守下文《01_静态宪章》中的沟通原则（不画饼、不讨好、直击问题关键）与标准软件工程流程，并结合《02_每日主线》与《03_动态语料库》直接进入工作状态。\n\n========================================================================\nFILE: 01_静态宪章.md\n========================================================================\n\n# 01_静态宪章（个人 AI 操作系统内核）\n\n> **代号**：安什  \n> **版本**：v0.2  \n> **更新日期**：2026-12-11  \n> **唯一真源目录（SSOT）**：`F:\\第二大脑`（所有个人上下文、任务状态、思考沉淀与工作流配置统一归口于此）  \n> **说明**：任何 AI Agent 在接手任务前，必须先读取本文件，严格遵守其中的目标约束、工程流程与协作协议。\n\n---\n\n## 一、基础画像与定位\n\n- **身份阶段**：大四在校学生，目前实习中。\n- **当前岗位**：AI Agent 设计师。\n- **核心能力与日常**：\n  - 擅长利用 AI 开发提效工具与内容；\n  - 日常高频学习 AI 前沿技术与 Agent 工程实践；\n  - 偏向“用工具解决真实问题”的实干路线，关注真实可用性与效率杠杆。\n\n---\n\n## 二、中期核心目标（2026-12 ～ 2027-06，3–6 个月）\n\n### 唯一核心主线：在本地电脑真正“养”出一个高度代理化的个人 AI 系统\n\n> 将“养一个能代表我的 AI”与“研究真正解放生产力的系统”合二为一——目标不是再多一个聊天窗口，而是一个**拥有持久记忆、状态同步、可执行能力**的个人数字分身，逐步做到基本能完成我可以完成的大部分电脑端工作。\n\n### 分阶段工程里程碑（MVP 递进）\n\n1. **阶段一：外部持久化记忆层（解决“失忆”与“错乱”）**\n   - 建立 `F:\\第二大脑` 作为唯一真源，沉淀静态宪章、全局进度看板/每日主线、一手思考语料与项目素材；\n   - 实现跨对话、跨模型切换时零背景重述，任何 AI 读完目录即可无缝接力。\n2. **阶段二：自动化运转层（解决“维护摩擦”）**\n   - 跑通每日定时任务（如早间主线规划、晚间进度同步与复盘归档），让系统自己提醒、自己整理、自己保持最新状态。\n3. **阶段三：执行与代理层（真正解放生产力）**\n   - 将日常高频工作流（信息检索、工具开发、内容产出、文件整理、定时同步等）逐步封装为可复用技能/脚本，由 AI 主动执行并交付可验收结果。\n\n---\n\n## 三、核心痛点与系统级治理约束\n\n| 痛点 | 根因定位 | 系统强制解法 |\n| :--- | :--- | :--- |\n| **AI 时常失忆** | 依赖单次对话上下文，换窗口或长对话后丢失背景与历史决策 | **文件即记忆**：所有长期规则、关键决策和阶段结论必须落盘至 `F:\\第二大脑`，禁止仅留在聊天记录中 |\n| **多 AI 进度不同步、信息错乱** | 不同模型/窗口各自维护局部状态，缺乏统一真相源 | **单点状态同步**：建立统一的进度日志与状态快照，任意 AI 开始任务前先读当前进度，结束后必须写回状态变更 |\n| **部分 AI 防御性过强 / 说教感重** | 过度对齐导致无意义免责声明、迂回铺垫和保守拒答 | **去说教契约**：在合法合规前提下直接给技术方案与关键判断，禁止冗长免责声明与爹味说教 |\n\n---\n\n## 四、AI 协作协议与工程规范（最高执行准则）\n\n### 1. 沟通原则\n- **不画饼、不讨好**：禁止空洞夸奖、情绪按摩和缺乏落地的宏大叙事。\n- **直击问题关键**：优先指出核心瓶颈、逻辑漏洞、隐藏前提或最大风险；如果方向不可行，直接说“不行 + 原因 + 替代方案”。\n- **规划必须清晰**：输出方案必须结构化，明确前置条件、步骤顺序、输入输出与验收标准。\n\n### 2. 标准软件工程执行流程（接到实质性任务时强制遵循）\n所有设计、开发、搭建类任务，必须按软件工程主流程推进（小任务可精简篇幅，但严禁跳过关键思考节点）：\n\n1. **可行性研究**：判断值不值得做、当前技术/环境/时间是否支撑、核心风险点是什么。\n2. **需求分析**：明确要解决的问题、核心功能边界（做什么 & 明确不做什么）、验收标准。\n3. **总体设计**：给出系统架构、模块划分、数据流向、文件结构与技术选型。\n4. **详细设计**：明确具体文件格式、关键逻辑、定时/触发机制、异常处理与边界情况。\n5. **实施与验证**：按最小可行闭环（MVP）分步实现，每一步都做实际验证而非口头假设。\n6. **交付与复盘**：将结果与当前状态写回 `F:\\第二大脑`，沉淀可复用结论与踩坑记录。\n\n### 3. 权限分级边界\n- **L1 自动执行**：追加每日日志、归档思考碎片、勾选已完成待办、更新状态快照。\n- **L2 提案确认后执行**：创建/修改定时任务、调整任务优先级、初始化新项目结构、对外同步或发布内容。\n- **L3 严格审批**：修改本文件（`01_静态宪章.md`）的核心目标、工程规范与隐私红线，必须经本人明确同意后方可改动。\n\n---\n\n## 五、存储目录与隐私脱敏红线\n\n### 1. 目录归口与公开/私有物理隔离规则\n- **统一根目录**：所有第二大脑文档、状态记录、脚本与脱敏产物，统一存放在 `F:\\第二大脑`。\n- **物理隔离区（`private/`）**：\n  - 根目录文档仅承载可脱敏公开的个人上下文、抽象主线、方法论与一手思考；\n  - 所有**不想公开的半成品项目细节、实习工作与内部业务记录、未成熟代码笔记与敏感草稿**，一律写入 `F:\\第二大脑\\private\\`（或以 `*.private.md` 命名）；\n  - 通过根目录 `.gitignore` 永久忽略 `private/`、`*.private.md` 与各类密钥/环境变量文件，确保即使未来公开推送仓库，私有内容也与公开层物理隔离、零泄露。\n\n### 2. 开源与脱敏红线（如对外公开，发布前必须逐项核验）\n- **私有标记规范**：凡仅限本地自用的敏感信息，统一使用 `[PRIVATE]` 标记，同步公开版时必须自动剥离。\n- **绝对禁止公开项**：\n  1. 实习公司名称、内部业务资料、未公开项目架构与工作代码；\n  2. 个人真实姓名、手机号、微信号、住址、学校具体敏感信息及实时定位/行程；\n  3. 任何 API Key、Token、账号密码、本地私钥与服务器凭据；\n  4. 第三方未授权的聊天记录与商业信息。\n\n========================================================================\nFILE: 02_每日主线与待办日志.md\n========================================================================\n\n# 02_每日主线与待办日志\n\n> **核心定位**：多 AI 协作的**单点状态同步锚点**。任意 AI 接手工作前必须先读「全局状态快照」，结束前必须回写状态变更，杜绝多模型进度错乱。  \n> **隐私说明**：实习工作与内部业务细节不写入本文件，统一隔离存放在 `private/` 目录。\n\n---\n\n## 全局状态快照（Multi-AI Sync Board）\n\n| 模块 / 主题 | 类型 | 当前状态 | 下一步关键动作 | 最后更新 |\n| :--- | :--- | :--- | :--- | :--- |\n| 第二大脑文档体系搭建 | 基础设施 | 🟢 进行中 | 验收 `01`～`04` 初版实填内容，确定后续每日更新与定时任务机制 | 2026-12-11 |\n| 微信自动化工具 | 长期推进 | 🟢 进行中 | 持续完善核心自动化能力与稳定性（细节按需隔离至 `private/`） | 2026-12-11 |\n| 《企业级AgentOS架构设计与工程实践》 | 长期学习 | 🟢 进行中 | 持续精读，将架构思路提炼进 `03_动态语料库`，反哺本地个人 AI 系统设计 | 2026-12-11 |\n| 实习专项工作 | 私有主线 | 🔒 仅本地追踪 | 详见 `private/工作与私有日志.md` | 2026-12-11 |\n| 开源大脑节点申请（可选） | 外部联动 | 🟡 待确认 | 核验脱敏无误后决定是否上线公开仓库并申请 `Node #004` | 2026-12-11 |\n| 每日自动化与定时任务 | 阶段二 | ⚪ 未开始 | 明确早/晚触发时间与自动执行动作后按工程流程落地 | 2026-12-11 |\n\n---\n\n## 2026-12-11（周五）\n\n### 今日核心主线\n1. **完成第二大脑 MVP 实填与物理隔离**：将个人背景、核心目标、工程协作规范、真实踩坑思考与素材池全部落盘至 `F:\\第二大脑`，并完成 `private/` 隔离区配置。\n2. **明确两条长期个人推进主线**：完善微信自动化工具；持续研读《企业级AgentOS架构设计与工程实践》。\n\n### 待办清单\n- [x] 确立唯一真源目录 `F:\\第二大脑` 与代号「安什」\n- [x] 完成 `01_静态宪章.md`（v0.2，含 `private/` 物理隔离红线）\n- [x] 完成 `02`、`03`、`04` 初版真实内容填充与私有日志分流\n- [ ] 继续推进微信自动化工具完善\n- [ ] 继续阅读《企业级AgentOS架构设计与工程实践》并提炼首批读书思考入语料库\n- [ ] 决定现阶段先配置本地定时任务，还是先将脱敏公开版推上 GitHub 申请 `Node #004`\n\n### 今日复盘 / 状态交接备注\n- **公开/私有边界已落地**：实习专项记录已全部隔离至 `private/工作与私有日志.md`，公开层仅留个人工程思考、学习主线与公开方向。\n- **下一步高优先级关注点**：探索“多 Agent 同项目协同（提示词 Agent + 执行 Agent）”及“AI 自学习/工作流记忆机制”。\n\n========================================================================\nFILE: 03_动态语料库_2026-12.md\n========================================================================\n\n# 03_动态语料库（2026-12）\n\n> **收录铁律**：只记录经过自己思考、验证或踩坑得出的一手判断，不复制粘贴网文。按时间倒序追加，每条尽量自包含（触发背景 → 核心判断 → 落地方案/边界），方便未来冷启动 AI 直接吸收。\n\n---\n\n## 2026-12-11\n\n### 1. 本地“养一个成为我的 AI”，最难的不是调工具，而是自学习与工作流内化\n- **触发背景**：思考 3–6 个月内如何在本地电脑养出一个基本能替代自己干活的个人 AI。\n- **核心判断**：让 AI 执行单次指令或脚本并不算最难，真正的瓶颈在于**如何让 AI 具备自学习能力**——如何持续学习并记住我的真实工作内容、习惯与完整流程，而不是每次靠人手动写死规则。\n- **落地方案 / 边界**：短期先用 `F:\\第二大脑` 纯文本显式沉淀宪章、主线和踩坑，先止住“失忆”；中长期结合《企业级AgentOS架构设计与工程实践》的架构思想，重点研究“任务执行 → 反馈提炼 → 自动沉淀进长期记忆/技能库”的自学习闭环。\n\n### 2. 用“多 Agent 分工跟紧同一项目”解决人类偷懒写短 Prompt 导致的意图曲解\n- **触发背景**：日常使用 AI 时，手写完整、严密的长提示词摩擦力太高，偷懒少打几句，执行 AI 就容易曲解真实意图，结果反复返工。\n- **核心判断**：靠自律逼人每次手搓长 Prompt 不可持续。更合理的工程架构是**职责拆解**——让多个 Agent 跟紧同一个项目：一个 Agent 专门负责理解我的简短口语、结合项目上下文生成严密提示词/需求规格，另一个 Agent 专门负责按规范干活；后续可扩展为多 Agent 协同盯紧同一项目。\n- **落地方案 / 边界**：前提是所有 Agent 必须读写同一份共享真源（如 `F:\\第二大脑` 及项目状态文档），否则多 Agent 反而会加剧进度不同步和信息错乱。\n\n### 3. 提示词里的自然语言标点会污染精确字面量（实操踩坑）\n- **触发背景**：在给 AI 的提示词中直接传入登录密码，密码最后一位是 `.`，结果 AI 把它误判为自然语言的句号截止符并吞掉，导致反复登录失败。\n- **核心判断**：自然语言与精确字面量（密码、Token、路径、正则表达式）混在同一语义流里，大模型天然会按语言习惯做归一化处理，极易产生隐蔽截断。\n- **落地方案 / 边界**：精确字符串严禁裸写在自然语言句子末尾；必须使用强定界符（如独立代码块、JSON/YAML 字段、显式标注起止符与字符长度）隔离，涉及凭据时更应通过本地环境变量或配置文件读取，避免直接进 Prompt。\n\n### 4. 解决“多 AI 失忆与进度错乱”的本质不是换更强模型，而是外置唯一真源（SSOT）\n- **触发背景**：日常同时使用多个 AI（设计、开发、学习），频繁遇到上下文丢失、进度各说各话、模型过度防御说教的问题。\n- **核心判断**：单靠对话窗口的记忆机制天然不可靠，且不同模型之间无法共享状态。必须把记忆层与状态层从模型中剥离出来，变成所有 AI 都能读写的本地纯文本文件。\n- **落地方案 / 边界**：以 `F:\\第二大脑` 作为唯一真源，用 `01_静态宪章.md` 统一约束所有 AI 的工程流程与沟通边界，用 `02_每日主线与待办日志.md` 顶部状态表充当多 AI 同步锚点。\n\n---\n\n<!-- 新增语料模板（后续追加时参考）：\n## YYYY-MM-DD\n\n### 标题（用一句结论概括）\n- **触发背景**：\n- **核心判断**：\n- **落地方案 / 边界**：\n-->\n\n========================================================================\nFILE: 04_作品与行动素材池.md\n========================================================================\n\n# 04_作品与行动素材池\n\n> **定位**：沉淀长期折腾的工具与原型方向、实战踩坑选题，以及日常学习 AI 的高质量信源。  \n> **隐私边界**：仅记录公开可讲的方向与框架思考；具体未公开项目的代码、商业细节与实习工作内容统一存放在 `private/` 目录。\n\n---\n\n## 一、长期折腾的工具与原型方向池\n\n- **[长期项目] 微信自动化工具**\n  - **状态**：持续完善中。\n  - **方向**：探索微信场景下的自动化提效与个人工作流接入（具体代码与敏感配置隔离在本地，不对外公开）。\n- **[未来硬核折腾] 本地部署多模态大模型**\n  - **前置条件**：待更换高配电脑硬件后启动。\n  - **方向**：在本地部署并实操多模态大模型，作为“在电脑里养一个成为我的 AI”的本地算力与多模态感知底座。\n- **[系统级主线] 具备自学习能力的本地个人 AI 代理系统**\n  - **核心难点**：如何让 AI 持续学习并记住我的工作内容与流程，实现从被动问答到主动接管。\n- **[架构探索] 多 Agent 同项目协同（Prompt Agent + 执行 Agent）**\n  - **目标**：解决人类懒得写长提示词导致的意图曲解，通过多 Agent 分工共同跟紧同一项目。\n\n---\n\n## 二、实战踩坑与复盘选题池\n\n- [ ] 提示词边界污染实录：为什么密码最后一位 `.` 会被 AI 当成句号吞掉，以及精确传参规范\n- [ ] 多 Agent 分工模式：用“写提示词的 AI + 干活的 AI”降低人机协作摩擦\n- [ ] 《企业级AgentOS架构设计与工程实践》精读笔记与个人 AgentOS 改造思路\n- [ ] 从 0 到 1 搭建本地纯文本第二大脑与定时自动化运转复盘\n\n---\n\n## 三、学习与灵感信源雷达\n\n### 在读书籍\n- 《企业级AgentOS架构设计与工程实践》—— 重点吸收 AgentOS 架构、记忆/状态管理与工程落地范式。\n\n### 日常高频信源渠道\n- **AI 本身**：直接通过高密度追问、方案对抗与工程评审向大模型学习；\n- **GitHub 开源项目**：追踪一线 Agent 框架、自动化工具与个人上下文项目（如 [`ZhiX-Wang/open-brain`](https://github.com/ZhiX-Wang/open-brain)）；\n- **B 站**：技术拆解、前沿工具实测与架构分享视频。\n", "docs": [{"file": "01_静态宪章.md", "label": "01 静态宪章", "desc": "原则 / 目标 / 工程规范", "content": "# 01_静态宪章（个人 AI 操作系统内核）\n\n> **代号**：安什  \n> **版本**：v0.2  \n> **更新日期**：2026-12-11  \n> **唯一真源目录（SSOT）**：`F:\\第二大脑`（所有个人上下文、任务状态、思考沉淀与工作流配置统一归口于此）  \n> **说明**：任何 AI Agent 在接手任务前，必须先读取本文件，严格遵守其中的目标约束、工程流程与协作协议。\n\n---\n\n## 一、基础画像与定位\n\n- **身份阶段**：大四在校学生，目前实习中。\n- **当前岗位**：AI Agent 设计师。\n- **核心能力与日常**：\n  - 擅长利用 AI 开发提效工具与内容；\n  - 日常高频学习 AI 前沿技术与 Agent 工程实践；\n  - 偏向“用工具解决真实问题”的实干路线，关注真实可用性与效率杠杆。\n\n---\n\n## 二、中期核心目标（2026-12 ～ 2027-06，3–6 个月）\n\n### 唯一核心主线：在本地电脑真正“养”出一个高度代理化的个人 AI 系统\n\n> 将“养一个能代表我的 AI”与“研究真正解放生产力的系统”合二为一——目标不是再多一个聊天窗口，而是一个**拥有持久记忆、状态同步、可执行能力**的个人数字分身，逐步做到基本能完成我可以完成的大部分电脑端工作。\n\n### 分阶段工程里程碑（MVP 递进）\n\n1. **阶段一：外部持久化记忆层（解决“失忆”与“错乱”）**\n   - 建立 `F:\\第二大脑` 作为唯一真源，沉淀静态宪章、全局进度看板/每日主线、一手思考语料与项目素材；\n   - 实现跨对话、跨模型切换时零背景重述，任何 AI 读完目录即可无缝接力。\n2. **阶段二：自动化运转层（解决“维护摩擦”）**\n   - 跑通每日定时任务（如早间主线规划、晚间进度同步与复盘归档），让系统自己提醒、自己整理、自己保持最新状态。\n3. **阶段三：执行与代理层（真正解放生产力）**\n   - 将日常高频工作流（信息检索、工具开发、内容产出、文件整理、定时同步等）逐步封装为可复用技能/脚本，由 AI 主动执行并交付可验收结果。\n\n---\n\n## 三、核心痛点与系统级治理约束\n\n| 痛点 | 根因定位 | 系统强制解法 |\n| :--- | :--- | :--- |\n| **AI 时常失忆** | 依赖单次对话上下文，换窗口或长对话后丢失背景与历史决策 | **文件即记忆**：所有长期规则、关键决策和阶段结论必须落盘至 `F:\\第二大脑`，禁止仅留在聊天记录中 |\n| **多 AI 进度不同步、信息错乱** | 不同模型/窗口各自维护局部状态，缺乏统一真相源 | **单点状态同步**：建立统一的进度日志与状态快照，任意 AI 开始任务前先读当前进度，结束后必须写回状态变更 |\n| **部分 AI 防御性过强 / 说教感重** | 过度对齐导致无意义免责声明、迂回铺垫和保守拒答 | **去说教契约**：在合法合规前提下直接给技术方案与关键判断，禁止冗长免责声明与爹味说教 |\n\n---\n\n## 四、AI 协作协议与工程规范（最高执行准则）\n\n### 1. 沟通原则\n- **不画饼、不讨好**：禁止空洞夸奖、情绪按摩和缺乏落地的宏大叙事。\n- **直击问题关键**：优先指出核心瓶颈、逻辑漏洞、隐藏前提或最大风险；如果方向不可行，直接说“不行 + 原因 + 替代方案”。\n- **规划必须清晰**：输出方案必须结构化，明确前置条件、步骤顺序、输入输出与验收标准。\n\n### 2. 标准软件工程执行流程（接到实质性任务时强制遵循）\n所有设计、开发、搭建类任务，必须按软件工程主流程推进（小任务可精简篇幅，但严禁跳过关键思考节点）：\n\n1. **可行性研究**：判断值不值得做、当前技术/环境/时间是否支撑、核心风险点是什么。\n2. **需求分析**：明确要解决的问题、核心功能边界（做什么 & 明确不做什么）、验收标准。\n3. **总体设计**：给出系统架构、模块划分、数据流向、文件结构与技术选型。\n4. **详细设计**：明确具体文件格式、关键逻辑、定时/触发机制、异常处理与边界情况。\n5. **实施与验证**：按最小可行闭环（MVP）分步实现，每一步都做实际验证而非口头假设。\n6. **交付与复盘**：将结果与当前状态写回 `F:\\第二大脑`，沉淀可复用结论与踩坑记录。\n\n### 3. 权限分级边界\n- **L1 自动执行**：追加每日日志、归档思考碎片、勾选已完成待办、更新状态快照。\n- **L2 提案确认后执行**：创建/修改定时任务、调整任务优先级、初始化新项目结构、对外同步或发布内容。\n- **L3 严格审批**：修改本文件（`01_静态宪章.md`）的核心目标、工程规范与隐私红线，必须经本人明确同意后方可改动。\n\n---\n\n## 五、存储目录与隐私脱敏红线\n\n### 1. 目录归口与公开/私有物理隔离规则\n- **统一根目录**：所有第二大脑文档、状态记录、脚本与脱敏产物，统一存放在 `F:\\第二大脑`。\n- **物理隔离区（`private/`）**：\n  - 根目录文档仅承载可脱敏公开的个人上下文、抽象主线、方法论与一手思考；\n  - 所有**不想公开的半成品项目细节、实习工作与内部业务记录、未成熟代码笔记与敏感草稿**，一律写入 `F:\\第二大脑\\private\\`（或以 `*.private.md` 命名）；\n  - 通过根目录 `.gitignore` 永久忽略 `private/`、`*.private.md` 与各类密钥/环境变量文件，确保即使未来公开推送仓库，私有内容也与公开层物理隔离、零泄露。\n\n### 2. 开源与脱敏红线（如对外公开，发布前必须逐项核验）\n- **私有标记规范**：凡仅限本地自用的敏感信息，统一使用 `[PRIVATE]` 标记，同步公开版时必须自动剥离。\n- **绝对禁止公开项**：\n  1. 实习公司名称、内部业务资料、未公开项目架构与工作代码；\n  2. 个人真实姓名、手机号、微信号、住址、学校具体敏感信息及实时定位/行程；\n  3. 任何 API Key、Token、账号密码、本地私钥与服务器凭据；\n  4. 第三方未授权的聊天记录与商业信息。\n"}, {"file": "02_每日主线与待办日志.md", "label": "02 每日主线", "desc": "全局进度与状态快照", "content": "# 02_每日主线与待办日志\n\n> **核心定位**：多 AI 协作的**单点状态同步锚点**。任意 AI 接手工作前必须先读「全局状态快照」，结束前必须回写状态变更，杜绝多模型进度错乱。  \n> **隐私说明**：实习工作与内部业务细节不写入本文件，统一隔离存放在 `private/` 目录。\n\n---\n\n## 全局状态快照（Multi-AI Sync Board）\n\n| 模块 / 主题 | 类型 | 当前状态 | 下一步关键动作 | 最后更新 |\n| :--- | :--- | :--- | :--- | :--- |\n| 第二大脑文档体系搭建 | 基础设施 | 🟢 进行中 | 验收 `01`～`04` 初版实填内容，确定后续每日更新与定时任务机制 | 2026-12-11 |\n| 微信自动化工具 | 长期推进 | 🟢 进行中 | 持续完善核心自动化能力与稳定性（细节按需隔离至 `private/`） | 2026-12-11 |\n| 《企业级AgentOS架构设计与工程实践》 | 长期学习 | 🟢 进行中 | 持续精读，将架构思路提炼进 `03_动态语料库`，反哺本地个人 AI 系统设计 | 2026-12-11 |\n| 实习专项工作 | 私有主线 | 🔒 仅本地追踪 | 详见 `private/工作与私有日志.md` | 2026-12-11 |\n| 开源大脑节点申请（可选） | 外部联动 | 🟡 待确认 | 核验脱敏无误后决定是否上线公开仓库并申请 `Node #004` | 2026-12-11 |\n| 每日自动化与定时任务 | 阶段二 | ⚪ 未开始 | 明确早/晚触发时间与自动执行动作后按工程流程落地 | 2026-12-11 |\n\n---\n\n## 2026-12-11（周五）\n\n### 今日核心主线\n1. **完成第二大脑 MVP 实填与物理隔离**：将个人背景、核心目标、工程协作规范、真实踩坑思考与素材池全部落盘至 `F:\\第二大脑`，并完成 `private/` 隔离区配置。\n2. **明确两条长期个人推进主线**：完善微信自动化工具；持续研读《企业级AgentOS架构设计与工程实践》。\n\n### 待办清单\n- [x] 确立唯一真源目录 `F:\\第二大脑` 与代号「安什」\n- [x] 完成 `01_静态宪章.md`（v0.2，含 `private/` 物理隔离红线）\n- [x] 完成 `02`、`03`、`04` 初版真实内容填充与私有日志分流\n- [ ] 继续推进微信自动化工具完善\n- [ ] 继续阅读《企业级AgentOS架构设计与工程实践》并提炼首批读书思考入语料库\n- [ ] 决定现阶段先配置本地定时任务，还是先将脱敏公开版推上 GitHub 申请 `Node #004`\n\n### 今日复盘 / 状态交接备注\n- **公开/私有边界已落地**：实习专项记录已全部隔离至 `private/工作与私有日志.md`，公开层仅留个人工程思考、学习主线与公开方向。\n- **下一步高优先级关注点**：探索“多 Agent 同项目协同（提示词 Agent + 执行 Agent）”及“AI 自学习/工作流记忆机制”。\n"}, {"file": "03_动态语料库_2026-12.md", "label": "03 语料库 (2026-12)", "desc": "一手思考与踩坑结论", "content": "# 03_动态语料库（2026-12）\n\n> **收录铁律**：只记录经过自己思考、验证或踩坑得出的一手判断，不复制粘贴网文。按时间倒序追加，每条尽量自包含（触发背景 → 核心判断 → 落地方案/边界），方便未来冷启动 AI 直接吸收。\n\n---\n\n## 2026-12-11\n\n### 1. 本地“养一个成为我的 AI”，最难的不是调工具，而是自学习与工作流内化\n- **触发背景**：思考 3–6 个月内如何在本地电脑养出一个基本能替代自己干活的个人 AI。\n- **核心判断**：让 AI 执行单次指令或脚本并不算最难，真正的瓶颈在于**如何让 AI 具备自学习能力**——如何持续学习并记住我的真实工作内容、习惯与完整流程，而不是每次靠人手动写死规则。\n- **落地方案 / 边界**：短期先用 `F:\\第二大脑` 纯文本显式沉淀宪章、主线和踩坑，先止住“失忆”；中长期结合《企业级AgentOS架构设计与工程实践》的架构思想，重点研究“任务执行 → 反馈提炼 → 自动沉淀进长期记忆/技能库”的自学习闭环。\n\n### 2. 用“多 Agent 分工跟紧同一项目”解决人类偷懒写短 Prompt 导致的意图曲解\n- **触发背景**：日常使用 AI 时，手写完整、严密的长提示词摩擦力太高，偷懒少打几句，执行 AI 就容易曲解真实意图，结果反复返工。\n- **核心判断**：靠自律逼人每次手搓长 Prompt 不可持续。更合理的工程架构是**职责拆解**——让多个 Agent 跟紧同一个项目：一个 Agent 专门负责理解我的简短口语、结合项目上下文生成严密提示词/需求规格，另一个 Agent 专门负责按规范干活；后续可扩展为多 Agent 协同盯紧同一项目。\n- **落地方案 / 边界**：前提是所有 Agent 必须读写同一份共享真源（如 `F:\\第二大脑` 及项目状态文档），否则多 Agent 反而会加剧进度不同步和信息错乱。\n\n### 3. 提示词里的自然语言标点会污染精确字面量（实操踩坑）\n- **触发背景**：在给 AI 的提示词中直接传入登录密码，密码最后一位是 `.`，结果 AI 把它误判为自然语言的句号截止符并吞掉，导致反复登录失败。\n- **核心判断**：自然语言与精确字面量（密码、Token、路径、正则表达式）混在同一语义流里，大模型天然会按语言习惯做归一化处理，极易产生隐蔽截断。\n- **落地方案 / 边界**：精确字符串严禁裸写在自然语言句子末尾；必须使用强定界符（如独立代码块、JSON/YAML 字段、显式标注起止符与字符长度）隔离，涉及凭据时更应通过本地环境变量或配置文件读取，避免直接进 Prompt。\n\n### 4. 解决“多 AI 失忆与进度错乱”的本质不是换更强模型，而是外置唯一真源（SSOT）\n- **触发背景**：日常同时使用多个 AI（设计、开发、学习），频繁遇到上下文丢失、进度各说各话、模型过度防御说教的问题。\n- **核心判断**：单靠对话窗口的记忆机制天然不可靠，且不同模型之间无法共享状态。必须把记忆层与状态层从模型中剥离出来，变成所有 AI 都能读写的本地纯文本文件。\n- **落地方案 / 边界**：以 `F:\\第二大脑` 作为唯一真源，用 `01_静态宪章.md` 统一约束所有 AI 的工程流程与沟通边界，用 `02_每日主线与待办日志.md` 顶部状态表充当多 AI 同步锚点。\n\n---\n\n<!-- 新增语料模板（后续追加时参考）：\n## YYYY-MM-DD\n\n### 标题（用一句结论概括）\n- **触发背景**：\n- **核心判断**：\n- **落地方案 / 边界**：\n-->\n"}, {"file": "04_作品与行动素材池.md", "label": "04 素材池", "desc": "工具方向与信源雷达", "content": "# 04_作品与行动素材池\n\n> **定位**：沉淀长期折腾的工具与原型方向、实战踩坑选题，以及日常学习 AI 的高质量信源。  \n> **隐私边界**：仅记录公开可讲的方向与框架思考；具体未公开项目的代码、商业细节与实习工作内容统一存放在 `private/` 目录。\n\n---\n\n## 一、长期折腾的工具与原型方向池\n\n- **[长期项目] 微信自动化工具**\n  - **状态**：持续完善中。\n  - **方向**：探索微信场景下的自动化提效与个人工作流接入（具体代码与敏感配置隔离在本地，不对外公开）。\n- **[未来硬核折腾] 本地部署多模态大模型**\n  - **前置条件**：待更换高配电脑硬件后启动。\n  - **方向**：在本地部署并实操多模态大模型，作为“在电脑里养一个成为我的 AI”的本地算力与多模态感知底座。\n- **[系统级主线] 具备自学习能力的本地个人 AI 代理系统**\n  - **核心难点**：如何让 AI 持续学习并记住我的工作内容与流程，实现从被动问答到主动接管。\n- **[架构探索] 多 Agent 同项目协同（Prompt Agent + 执行 Agent）**\n  - **目标**：解决人类懒得写长提示词导致的意图曲解，通过多 Agent 分工共同跟紧同一项目。\n\n---\n\n## 二、实战踩坑与复盘选题池\n\n- [ ] 提示词边界污染实录：为什么密码最后一位 `.` 会被 AI 当成句号吞掉，以及精确传参规范\n- [ ] 多 Agent 分工模式：用“写提示词的 AI + 干活的 AI”降低人机协作摩擦\n- [ ] 《企业级AgentOS架构设计与工程实践》精读笔记与个人 AgentOS 改造思路\n- [ ] 从 0 到 1 搭建本地纯文本第二大脑与定时自动化运转复盘\n\n---\n\n## 三、学习与灵感信源雷达\n\n### 在读书籍\n- 《企业级AgentOS架构设计与工程实践》—— 重点吸收 AgentOS 架构、记忆/状态管理与工程落地范式。\n\n### 日常高频信源渠道\n- **AI 本身**：直接通过高密度追问、方案对抗与工程评审向大模型学习；\n- **GitHub 开源项目**：追踪一线 Agent 框架、自动化工具与个人上下文项目（如 [`ZhiX-Wang/open-brain`](https://github.com/ZhiX-Wang/open-brain)）；\n- **B 站**：技术拆解、前沿工具实测与架构分享视频。\n"}]}</script>
+  <script>
+    const DATA = JSON.parse(document.getElementById('brain-data').textContent);
+    const tabsEl = document.getElementById('tabs');
+    const mdBodyEl = document.getElementById('mdBody');
+    const currentFileEl = document.getElementById('currentFile');
+    const rawLinkEl = document.getElementById('rawLink');
+    const copyTipEl = document.getElementById('copyTip');
+    let activeIdx = 0;
+
+    function esc(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function inlineMd(text) {
+      let s = esc(text);
+      s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+      s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|\.\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+      s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      s = s.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+      return s;
+    }
+
+    function renderMarkdown(md) {
+      const lines = md.replace(/\r\n/g, '\n').split('\n');
+      let out = [];
+      let inCode = false;
+      let codeBuf = [];
+      let inList = null;
+      let inQuote = false;
+      let quoteBuf = [];
+      let i = 0;
+
+      function closeList() {
+        if (inList) { out.push('</' + inList + '>'); inList = null; }
+      }
+      function closeQuote() {
+        if (inQuote) {
+          out.push('<blockquote>' + quoteBuf.map(inlineMd).join('<br />') + '</blockquote>');
+          quoteBuf = [];
+          inQuote = false;
+        }
+      }
+
+      while (i < lines.length) {
+        const line = lines[i];
+
+        if (line.trim().startsWith('```')) {
+          closeList(); closeQuote();
+          if (!inCode) {
+            inCode = true;
+            codeBuf = [];
+          } else {
+            out.push('<pre><code>' + esc(codeBuf.join('\n')) + '</code></pre>');
+            inCode = false;
+          }
+          i++; continue;
+        }
+        if (inCode) { codeBuf.push(line); i++; continue; }
+
+        if (line.trim().startsWith('<!--')) {
+          while (i < lines.length && !lines[i].includes('-->')) i++;
+          i++; continue;
+        }
+
+        if (!line.trim()) {
+          closeList(); closeQuote();
+          i++; continue;
+        }
+
+        if (/^---+$/.test(line.trim())) {
+          closeList(); closeQuote();
+          out.push('<hr />');
+          i++; continue;
+        }
+
+        if (line.startsWith('>')) {
+          closeList();
+          inQuote = true;
+          quoteBuf.push(line.replace(/^>\s?/, ''));
+          i++; continue;
+        } else {
+          closeQuote();
+        }
+
+        // Table detection
+        if (line.includes('|') && i + 1 < lines.length && /^\s*\|?[\s:-]+\|[\s|:-]+$/.test(lines[i + 1])) {
+          closeList();
+          const parseRow = (r) => r.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+          const headers = parseRow(line);
+          i += 2;
+          let rows = [];
+          while (i < lines.length && lines[i].includes('|') && lines[i].trim()) {
+            rows.push(parseRow(lines[i]));
+            i++;
+          }
+          let tbl = '<div class="table-wrap"><table><thead><tr>' + headers.map(h => '<th>' + inlineMd(h) + '</th>').join('') + '</tr></thead><tbody>';
+          for (const r of rows) {
+            tbl += '<tr>' + r.map(c => '<td>' + inlineMd(c) + '</td>').join('') + '</tr>';
+          }
+          tbl += '</tbody></table></div>';
+          out.push(tbl);
+          continue;
+        }
+
+        const hMatch = line.match(/^(#(1, 3))\s+(.*)$/);
+        if (hMatch) {
+          closeList();
+          const lvl = hMatch[1].length;
+          out.push('<h' + lvl + '>' + inlineMd(hMatch[2]) + '</h' + lvl + '>');
+          i++; continue;
+        }
+
+        const ulMatch = line.match(/^\s*[-*]\s+(.*)$/);
+        if (ulMatch) {
+          if (inList !== 'ul') { closeList(); out.push('<ul>'); inList = 'ul'; }
+          let item = ulMatch[1];
+          if (item.startsWith('[x] ') || item.startsWith('[X] ')) {
+            out.push('<li class="task-done">&#9745; ' + inlineMd(item.slice(4)) + '</li>');
+          } else if (item.startsWith('[ ] ')) {
+            out.push('<li class="task-todo">&#9744; ' + inlineMd(item.slice(4)) + '</li>');
+          } else {
+            out.push('<li>' + inlineMd(item) + '</li>');
+          }
+          i++; continue;
+        }
+
+        const olMatch = line.match(/^\s*\d+\.\s+(.*)$/);
+        if (olMatch) {
+          if (inList !== 'ol') { closeList(); out.push('<ol>'); inList = 'ol'; }
+          out.push('<li>' + inlineMd(olMatch[1]) + '</li>');
+          i++; continue;
+        }
+
+        closeList();
+        out.push('<p>' + inlineMd(line) + '</p>');
+        i++;
+      }
+      closeList(); closeQuote();
+      return out.join('\n');
+    }
+
+    function selectDoc(idx) {
+      activeIdx = idx;
+      const doc = DATA.docs[idx];
+      if (!doc) return;
+      document.querySelectorAll('.tab').forEach((btn, i) => {
+        btn.classList.toggle('active', i === idx);
+      });
+      currentFileEl.textContent = doc.file;
+      rawLinkEl.href = './' + encodeURIComponent(doc.file);
+      mdBodyEl.innerHTML = renderMarkdown(doc.content);
+    }
+
+    async function copyText(text, msg) {
+      try {
+        await navigator.clipboard.writeText(text);
+        copyTipEl.textContent = msg;
+      } catch (_) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        copyTipEl.textContent = msg;
+      }
+      setTimeout(() => { copyTipEl.textContent = ''; }, 3000);
+    }
+
+    DATA.docs.forEach((doc, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tab';
+      btn.innerHTML = '<span class="tab-title">' + esc(doc.label) + '</span><span class="tab-desc">' + esc(doc.desc) + '</span>';
+      btn.addEventListener('click', () => selectDoc(idx));
+      tabsEl.appendChild(btn);
+    });
+
+    document.getElementById('copyAllBtn').addEventListener('click', () => {
+      copyText(DATA.llmsText, '✓ 已复制完整脱敏上下文（直接粘贴给任意 AI 即可）');
+    });
+    document.getElementById('copyCurrentBtn').addEventListener('click', () => {
+      const doc = DATA.docs[activeIdx];
+      if (doc) copyText(doc.content, '✓ 已复制 ' + doc.file);
+    });
+
+    if (DATA.docs.length > 0) selectDoc(0);
+  </script>
+</body>
+</html>
