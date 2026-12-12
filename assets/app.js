@@ -142,11 +142,13 @@ function notes(corpus) {
       const judgement = all('li',body).find(li => text(li).includes('核心判断'));
       const summary = text(judgement).replace(/^核心判断\s*[：:]\s*/,'') || text(body);
       const title = text(header).replace(/^\d+[.、]\s*/,'');
-      const meta = `${num(++count)}   /   ${date}`;
+      const number = num(++count);
+      const meta = `${number}   /   ${date}`;
       const tile = el('button');
       tile.append(el('span',meta,'mono'),icon('arrow-up-right'),el('strong',title),el('span',summary,'excerpt'));
       tile.onclick = () => {
-        $('#note-meta').textContent = meta;
+        $('#note-number').textContent = `${number} /`;
+        $('#note-date').textContent = date;
         $('#note-title').textContent = title;
         $('#note-body').replaceChildren(body.cloneNode(true));
         dialog.showModal();
@@ -231,8 +233,10 @@ Promise.all(files.map(async file => {
   system(groups[0][0].doc, groups[1][0].doc);
   notes(groups[2]);
   kernel(groups[0][0].doc, groups[3][0].doc);
-  if (['#system','#field','#kernel','#reader'].includes(location.hash)) $(location.hash).scrollIntoView({behavior:'instant'});
-}).catch(failure);
+  if (!document.documentElement.classList.contains('restoring-bottom') && ['#system','#field','#kernel','#reader'].includes(location.hash)) {
+    $(location.hash).scrollIntoView({behavior:'instant'});
+  }
+}).catch(failure).finally(() => dispatchEvent(new Event('brain:documents-settled')));
 
 const sections = all('main > section');
 const links = all('.rail a');
@@ -243,12 +247,8 @@ function update() {
   const offsets = sections.map(s => s.getBoundingClientRect().top / innerHeight);
   const index = offsets.filter(y => y < .42).length - 1;
   links.forEach((a,i) => i === index ? a.setAttribute('aria-current','location') : a.removeAttribute('aria-current'));
-  document.body.classList.toggle('scrolled', scrollY > 8);
-  document.body.classList.toggle('away', $('.actions').getBoundingClientRect().bottom < 84);
   const night = clamp((.78-offsets[3])/.66);
-  document.body.classList.toggle('night', offsets[3] < .09);
   $('.rail').classList.toggle('dark', offsets[3] < .5);
-  document.documentElement.style.setProperty('--boundary', `${Math.min(125,Math.max(-25,offsets[3]*100))}vh`);
   const topology = $('.topology span').getBoundingClientRect();
   const unfold = clamp((1-offsets[1])/.96);
   const drift = clamp((1-offsets[2])/.82);

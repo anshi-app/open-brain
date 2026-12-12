@@ -7,9 +7,32 @@
   <title>安什的开源大脑 · Open Brain</title>
   <link rel="icon" href="./assets/mark.svg">
   <link rel="preload" href="./assets/display.woff2" as="font" crossorigin>
-  <link rel="stylesheet" href="./assets/site.css">
+  <link rel="stylesheet" href="./assets/site.css?v=20261212-layout">
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const type = performance.getEntriesByType('navigation')[0]?.type;
+      if (type === 'reload' || type === 'back_forward') root.classList.add('restoring-scroll');
+      const key = 'open-brain:bottom-reload';
+      try {
+        if (type === 'reload' && sessionStorage.getItem(key) === location.href) {
+          // Some browsers restore against the shorter document before Markdown renders.
+          history.scrollRestoration = 'manual';
+          root.classList.add('restoring-bottom');
+        }
+        sessionStorage.removeItem(key);
+        addEventListener('pagehide', () => {
+          const atBottom = scrollY > innerHeight && document.scrollingElement.scrollHeight - scrollY - innerHeight <= 4;
+          try {
+            if (atBottom && document.querySelector('#paper h1')) sessionStorage.setItem(key, location.href);
+            else sessionStorage.removeItem(key);
+          } catch { /* Restoration is optional. */ }
+        });
+      } catch { /* Session storage may be unavailable; use native restoration. */ }
+    })();
+  </script>
   <script id="manifest" type="application/json">["01_静态宪章.md", "02_每日主线与待办日志.md", "03_动态语料库_2026-12.md", "04_作品与行动素材池.md"]</script>
-  <script type="module" src="./assets/app.js"></script>
+  <script type="module" src="./assets/app.js?v=20261212-layout"></script>
 </head>
 <body>
   <div class="stage" aria-hidden="true">
@@ -20,9 +43,9 @@
     <a class="brand" href="#home" aria-label="安什 · OPEN BRAIN 首页"><img width="33" height="33" src="./assets/mark.svg" alt="">安什 <span>OPEN BRAIN</span></a>
     <span class="domain mono">szy.wiki</span>
     <nav>
-      <a href="#reader" class="read-link"><i data-icon="book-open"></i>全文阅读</a>
-      <a href="https://github.com/anshi-app/open-brain" target="_blank" rel="noopener"><i data-icon="github"></i>GitHub<i data-icon="arrow-up-right"></i></a>
-      <button class="quick" title="一键复制完整上下文给 AI" aria-label="一键复制完整上下文给 AI" data-copy disabled><i data-icon="copy"></i><span>复制上下文</span></button>
+      <a href="#reader" class="read-link"><svg aria-hidden="true"><use href="./assets/icons.svg#book-open"/></svg>全文阅读</a>
+      <a href="https://github.com/anshi-app/open-brain" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="./assets/icons.svg#github"/></svg>GitHub<svg aria-hidden="true"><use href="./assets/icons.svg#arrow-up-right"/></svg></a>
+      <button class="quick" title="一键复制完整上下文给 AI" aria-label="一键复制完整上下文给 AI" data-copy disabled><svg aria-hidden="true"><use href="./assets/icons.svg#copy"/></svg><span>复制上下文</span></button>
     </nav>
   </header>
   <aside aria-label="章节导航" class="rail mono">
@@ -93,8 +116,47 @@
       <footer class="mono"><a href="#home">回到顶部<i data-icon="arrow-up"></i></a><a href="./llms.txt">/llms.txt<i data-icon="arrow-up-right"></i></a></footer>
     </section>
   </main>
+  <script>
+    // Scroll restoration can paint before the deferred application module loads.
+    (() => {
+      const kernel = document.querySelector('#kernel');
+      const actions = document.querySelector('.actions');
+      const updateHeader = () => {
+        const body = document.body;
+        const boundary = kernel.getBoundingClientRect().top / innerHeight;
+        body.classList.toggle('scrolled', scrollY > 8);
+        body.classList.toggle('away', actions.getBoundingClientRect().bottom < 84);
+        body.classList.toggle('night', boundary < .09);
+        document.documentElement.style.setProperty('--boundary', `${Math.min(125, Math.max(-25, boundary * 100))}vh`);
+      };
+      addEventListener('scroll', updateHeader, {passive: true});
+      addEventListener('resize', updateHeader);
+      const root = document.documentElement;
+      const revealHeader = () => { updateHeader(); root.classList.remove('restoring-scroll'); };
+      addEventListener('pageshow', () => {
+        // Give native scroll restoration a frame when no bottom restore is pending.
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          if (root.classList.contains('restoring-bottom')) {
+            // Keep navigation usable even if the module or a document stalls.
+            setTimeout(() => { if (root.classList.contains('restoring-bottom')) revealHeader(); }, 2500);
+          } else revealHeader();
+        }));
+      });
+      addEventListener('brain:documents-settled', () => {
+        if (!root.classList.contains('restoring-bottom')) return;
+        requestAnimationFrame(() => {
+          if (document.querySelector('#paper h1')) scrollTo({top:document.scrollingElement.scrollHeight, behavior:'instant'});
+          history.scrollRestoration = 'auto';
+          root.classList.remove('restoring-bottom');
+          revealHeader();
+        });
+      });
+      new ResizeObserver(updateHeader).observe(document.querySelector('main'));
+      updateHeader();
+    })();
+  </script>
   <dialog aria-labelledby="note-title">
-    <form method="dialog"><span id="note-meta" class="mono"></span><button aria-label="关闭" title="关闭" class="circle"><i data-icon="x"></i></button></form>
+    <form method="dialog"><span id="note-meta" class="mono" dir="ltr"><span id="note-number"></span><span id="note-date"></span></span><button aria-label="关闭" title="关闭" class="circle"><i data-icon="x"></i></button></form>
     <h2 id="note-title"></h2><article id="note-body" class="prose"></article>
   </dialog>
   <div role="status" id="toast"></div>

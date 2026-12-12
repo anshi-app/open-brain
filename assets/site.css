@@ -25,7 +25,8 @@ textarea{position:fixed;top:0;left:-5000px}
 #fallback:after{transform:rotate(43deg);border:1px solid}
 .webgl #fallback,body:not(.webgl) #space,body:not(.webgl) .rotation{display:none}
 header,nav,.brand,nav>a,.quick,.domain,.eyebrow,.actions,.actions>*,.footline,.footline>a,.kicker,.rotation,.tools,.tools a,.tools button,footer,footer a,dialog form,.switches{display:flex;align-items:center}
-header{position:fixed;top:0;left:0;width:100%;height:86px;padding:0 var(--edge);z-index:5;transition:background-color .3s,color .3s}
+header{position:fixed;top:0;left:0;width:100%;height:86px;padding:0 var(--edge);z-index:5}
+.restoring-scroll header{visibility:hidden}
 .brand{font-weight:800;font-size:19px;gap:10px;line-height:1;white-space:nowrap}
 .brand span{font:800 16px/1 Arial,sans-serif}
 .domain{border-left:1px solid var(--line);margin-left:18px;padding-left:18px;gap:8px;font-size:12px}
@@ -155,7 +156,9 @@ html:has(dialog[open]){overflow:hidden}
 dialog{width:min(640px,100%);height:100dvh;max-width:none;max-height:none;margin:0 0 0 auto;padding:0 52px 50px;border:0;color:#eef1f5;background:#0f131ae8;backdrop-filter:blur(22px);--line:#ffffff35;overscroll-behavior:contain}
 dialog[open]{animation:enter .35s ease-out}dialog::backdrop{background:#0a0e1763}
 @keyframes enter{from{transform:translateX(100%)}}
-dialog form{position:sticky;top:0;justify-content:space-between;background:#0f131af5;padding:32px 0;border-bottom:1px solid var(--line);font-size:13px;white-space:pre}
+dialog form{position:sticky;top:0;justify-content:space-between;gap:12px;background:#0f131af5;padding:32px 0;border-bottom:1px solid var(--line);font-size:13px}
+#note-meta{display:flex;flex-wrap:wrap;column-gap:.75em;justify-content:flex-start;text-align:left}
+dialog form button{flex-shrink:0}
 dialog h2{font-size:28px;line-height:1.55;margin:42px 0}
 #note-body>ul{list-style:none;padding:0;color:#c9cfd9}#note-body li{margin-bottom:26px}#note-body li>strong:first-child{color:white}
 #toast{position:fixed;z-index:8;bottom:26px;left:50%;width:max-content;max-width:90%;transform:translate(-50%,16px);pointer-events:none;opacity:0;background:#15191e;color:white;box-shadow:0 6px 30px #0002;border:1px solid #ffffff52;border-left:3px solid var(--orange);padding:14px 24px;transition:.25s;font-size:14px}
@@ -169,7 +172,7 @@ dialog h2{font-size:28px;line-height:1.55;margin:42px 0}
   :root{--edge:6%;--gutter:7%;--core-x:49%;--size:min(82vw,40svh,375px);--core-y:70%}
   header,.scrolled header{height:62px}.brand{gap:6px;font-size:16px}.brand span{font-size:12px}.brand img{width:24px;height:24px}
   nav{font-size:13px;gap:14px}nav .read-link,.quick span{display:none}.quick{padding:0 10px;min-height:36px}
-  .rail{right:0}.rail a{min-height:36px;font-size:9px;gap:4px;min-width:26px}
+  .rail{right:max(10px,env(safe-area-inset-right))}.rail a{min-height:36px;font-size:9px;gap:4px;min-width:26px}
   .rail a:after{width:5px}.rail a[aria-current]:after{width:9px}
   #home{height:auto;min-height:max(100svh,720px);align-items:flex-start;padding:clamp(82px,10svh,110px) var(--edge) 62px;flex-direction:column}
   .eyebrow{font-size:11px;margin-bottom:12px;gap:8px}.signal{width:19px;height:10px;background-size:7px;background-image:linear-gradient(90deg,var(--orange) 0 4px,transparent 4px 7px)}
@@ -181,7 +184,7 @@ dialog h2{font-size:28px;line-height:1.55;margin:42px 0}
   .legend,.rotation{font-size:9px}.rotation{gap:4px}.rotation svg{width:14px}.target{width:8px;height:8px}
   .footline{height:58px;gap:10px}.footline>a{gap:6px;font-size:12px}.footline b{font-size:11px}.circle,#motion{width:34px;height:34px}
   .sync{font-size:0}.sync time{margin:0;font-size:10px}.footline svg{width:15px}
-  section{padding:90px 9% 72px 6%}section>h2,.system-text>h2{font-size:46px;margin:12px 0 30px}.kicker{font-size:11px}
+  section{padding:90px max(9%,44px,calc(env(safe-area-inset-right) + 34px)) 72px 6%}section>h2,.system-text>h2{font-size:46px;margin:12px 0 30px}.kicker{font-size:11px}
   .row-title{font-size:17px}summary,#goals,.prose,details .prose{font-size:14px}#phases summary{font-size:13px;display:block}#phases svg{width:14px}#phases span{min-height:5.25em;text-wrap:balance}
   #notes,#tabs{grid-template-columns:1fr}#notes button{padding-bottom:32px}#notes strong{font-size:20px}.excerpt{font-size:15px}
   .glass{padding:18px}.switches button{font-size:14px}#kernel .switches{gap:22px}.glass summary{font-size:15px}
