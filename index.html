@@ -3,108 +3,149 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="安什的开源大脑。一个 AI Agent 设计师的个人操作系统、工作日志和一手工程思考。">
-  <title>安什的开源大脑 · Open Brain</title>
+  <meta name="description" content="安什，AI Agent 设计师。我的个人 AI 工具、开源实验、独立小游戏和工程思考。">
+  <title>安什 · AI Agent Designer</title>
   <link rel="icon" href="./assets/mark.svg">
-  <link rel="preload" href="./assets/display.woff2" as="font" crossorigin>
-  <link rel="stylesheet" href="./assets/site.css?v=20261212-layout">
+  <link rel="preload" href="./assets/display.woff2?v=2" as="font" crossorigin>
+  <link rel="stylesheet" href="./assets/site.css?v=2">
   <script>
-    (() => {
-      const root = document.documentElement;
-      const type = performance.getEntriesByType('navigation')[0]?.type;
-      if (type === 'reload' || type === 'back_forward') root.classList.add('restoring-scroll');
-      const key = 'open-brain:bottom-reload';
-      try {
-        if (type === 'reload' && sessionStorage.getItem(key) === location.href) {
-          // Some browsers restore against the shorter document before Markdown renders.
-          history.scrollRestoration = 'manual';
-          root.classList.add('restoring-bottom');
-        }
-        sessionStorage.removeItem(key);
-        addEventListener('pagehide', () => {
-          const atBottom = scrollY > innerHeight && document.scrollingElement.scrollHeight - scrollY - innerHeight <= 4;
-          try {
-            if (atBottom && document.querySelector('#paper h1')) sessionStorage.setItem(key, location.href);
-            else sessionStorage.removeItem(key);
-          } catch { /* Restoration is optional. */ }
-        });
-      } catch { /* Session storage may be unavailable; use native restoration. */ }
-    })();
+    // Don't paint a light navigation bar over a restored dark section (or vice versa).
+    const navigationType = performance.getEntriesByType('navigation')[0]?.type;
+    const restoring = navigationType === 'reload' || navigationType === 'back_forward';
+    if (restoring) document.documentElement.classList.add('restoring-scroll');
   </script>
   <script id="manifest" type="application/json">["01_静态宪章.md", "02_每日主线与待办日志.md", "03_动态语料库_2026-12.md", "04_作品与行动素材池.md"]</script>
-  <script type="module" src="./assets/app.js?v=20261212-layout"></script>
+  <script type="module" src="./assets/app.js?v=2"></script>
 </head>
 <body>
   <div class="stage" aria-hidden="true">
-    <div class="grid"></div><div id="fallback"></div><div id="shadow"></div>
-    <canvas id="space"></canvas>
+    <div class="grid"></div><div id="shadow"></div><canvas id="space"></canvas>
   </div>
   <header>
-    <a class="brand" href="#home" aria-label="安什 · OPEN BRAIN 首页"><img width="33" height="33" src="./assets/mark.svg" alt="">安什 <span>OPEN BRAIN</span></a>
-    <span class="domain mono">szy.wiki</span>
-    <nav>
-      <a href="#reader" class="read-link"><svg aria-hidden="true"><use href="./assets/icons.svg#book-open"/></svg>全文阅读</a>
-      <a href="https://github.com/anshi-app/open-brain" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="./assets/icons.svg#github"/></svg>GitHub<svg aria-hidden="true"><use href="./assets/icons.svg#arrow-up-right"/></svg></a>
-      <button class="quick" title="一键复制完整上下文给 AI" aria-label="一键复制完整上下文给 AI" data-copy disabled><svg aria-hidden="true"><use href="./assets/icons.svg#copy"/></svg><span>复制上下文</span></button>
-    </nav>
+    <a class="brand" href="#home" aria-label="安什首页"><img width="33" height="33" src="./assets/mark.svg" alt="">安什 <span>ANSHI</span></a>
+    <nav aria-label="主导航"><a href="#works">作品</a><a href="#notes">思考</a><a href="#about">关于</a></nav>
+    <div class="utilities">
+      <a class="git" href="https://github.com/anshi-app/open-brain" target="_blank" rel="noopener" aria-label="GitHub"><i data-icon="github"></i><span>GitHub</span><i data-icon="arrow-up-right"></i></a>
+      <button class="quick" data-copy disabled aria-label="复制 AI 上下文" title="复制 AI 上下文"><i data-icon="copy"></i><span>复制 AI 上下文</span></button>
+    </div>
   </header>
   <aside aria-label="章节导航" class="rail mono">
-    <a href="#home" title="首页" aria-current="location">00</a><a href="#system" title="系统态势">01</a>
-    <a href="#field" title="一手语料">02</a><a href="#kernel" title="核心舱">03</a><a href="#reader" title="全文阅读器">04</a>
+    <a href="#home" title="首页" aria-current="location">00</a><a href="#works" title="作品集">01</a>
+    <a href="#notes" title="工程思考">02</a><a href="#about" title="关于我">03</a>
   </aside>
   <main>
     <section id="home">
       <div class="intro">
-        <p class="eyebrow mono"><span class="signal"></span> AI AGENT DESIGNER</p>
-        <h1>安什的<br>开源大脑<span class="cursor" aria-hidden="true"></span></h1>
-        <p class="description">我用纯文本搭建个人 AI 操作系统。<br>让不同的 Agent 共享记忆，接力工作。</p>
+        <p class="eyebrow mono"><span class="signal"></span>AI AGENT DESIGNER · SZY.WIKI</p>
+        <h1>安什<span class="cursor" aria-hidden="true"></span></h1>
+        <p class="role">大四在读 <span>·</span> AI Agent 设计师</p>
+        <p class="description">构建可进化的个人 AI 工具，<br>也做开源实验和交互小游戏。</p>
         <div class="actions">
-          <button class="primary" data-copy disabled><i data-icon="copy"></i>一键复制完整上下文给 AI</button>
-          <a href="./llms.txt" target="_blank" rel="noopener">AI 直读 <span class="mono">/llms.txt</span><i data-icon="arrow-up-right"></i></a>
+          <a class="primary" href="#works">浏览作品<i data-icon="arrow-down"></i></a>
+          <a class="direct" href="./llms.txt" target="_blank" rel="noopener">AI 直读 <span class="mono">/llms.txt</span><i data-icon="arrow-up-right"></i></a>
         </div>
-        <p id="error" role="alert" hidden>文档加载失败，<a href="./">重新加载</a> 或 <a href="./llms.txt">直接阅读</a>。</p>
       </div>
       <div class="instrument" aria-hidden="true" id="instrument">
+        <div id="fallback"></div>
         <span class="target"></span><span class="target"></span><span class="target"></span><span class="target"></span>
         <span class="legend mono">FIG. 00 <b>/</b> MEMORY CORE</span>
         <span class="rotation mono"><i data-icon="rotate-3d"></i> <output>000°</output></span>
       </div>
       <div class="footline mono">
-        <a href="#system"><span class="circle"><i data-icon="arrow-down"></i></span><b>01</b> 系统态势</a>
+        <a href="#works"><span class="circle"><i data-icon="arrow-down"></i></span>SCROLL TO EXPLORE</a>
         <span class="sync">LAST SYNC <time></time></span>
         <button id="motion" hidden title="暂停动画" aria-label="暂停动画"><i data-icon="pause"></i></button>
       </div>
     </section>
-    <section id="system">
-      <div class="system-text">
-        <div class="kicker mono">01 <span></span> SYSTEM STATUS</div>
-        <h2>系统态势</h2>
-        <div class="topology" aria-hidden="true"><span class="mono">SSOT</span></div>
-        <h3 class="row-title">工程里程碑 <small class="mono">MVP</small></h3>
-        <div id="phases"></div>
-        <h3 class="row-title">全局进度 <small id="updated" class="mono"></small></h3>
-        <div id="board"></div>
-        <h3 class="row-title">每日主线 <small id="day" class="mono"></small></h3>
-        <div id="goals"></div><div id="tasks"></div>
+    <section id="works">
+      <div class="kicker mono">01 <span></span> PORTFOLIO &amp; ARCADE</div>
+      <div class="section-head">
+        <h2>作品集</h2>
+        <div class="filters" role="group" aria-label="筛选作品">
+          <button data-category="all" aria-pressed="true">全部</button>
+          <button data-category="tool" aria-pressed="false">AI 工具与系统</button>
+          <button data-category="game" aria-pressed="false">小游戏</button>
+        </div>
       </div>
+      <div id="projects" aria-live="polite"></div>
     </section>
-    <section id="field">
-      <div class="kicker mono">02 <span></span> FIELD NOTES</div>
-      <h2>一手语料</h2>
-      <div id="notes"></div>
+    <section id="notes">
+      <div class="kicker mono">02 <span></span> SELECTED FIELD NOTES</div>
+      <div class="section-head"><h2>工程思考</h2><button data-doc="3">全部语料<i data-icon="book-open"></i></button></div>
+      <div id="selections"></div>
     </section>
-    <section id="kernel">
-      <div class="kicker mono">03 <span></span> SYSTEM KERNEL</div>
-      <h2>核心舱</h2>
-      <div class="switches">
-        <button aria-pressed="true" aria-controls="rules">静态宪章</button>
-        <button aria-pressed="false" aria-controls="radar">作品与行动素材池</button>
+    <section id="about">
+      <div class="kicker mono">03 <span></span> ABOUT ME</div>
+      <h2>关于我</h2>
+      <div class="profile">
+        <div><h3>关注与研究</h3>
+          <div class="tags"><span>自学习个人 Agent</span><span>多 Agent 同项目协同</span><span>实用效率工具与小游戏</span></div>
+          <p class="book">在读 <span id="book">《企业级AgentOS架构设计与工程实践》</span></p>
+        </div>
+        <div><h3>工作原则</h3>
+          <ol><li>不画饼，先说清问题的关键。</li><li>先定验收标准，再设计和实现。</li><li>跑通最小闭环，用实测说话。</li></ol>
+        </div>
       </div>
-      <div id="rules" class="glass"></div><div id="radar" class="glass" hidden></div>
+      <footer>
+        <a class="git" href="https://github.com/anshi-app/open-brain" target="_blank" rel="noopener"><i data-icon="github"></i>GitHub<i data-icon="arrow-up-right"></i></a>
+        <button data-doc="1"><i data-icon="book-open"></i>Open Brain 原始文档</button>
+        <a class="mono" href="./llms.txt" target="_blank" rel="noopener">/llms.txt<i data-icon="arrow-up-right"></i></a>
+        <button data-copy disabled><i data-icon="copy"></i>复制完整上下文给 AI</button>
+        <a href="#home" class="circle" aria-label="回到顶部" title="回到顶部"><i data-icon="arrow-up"></i></a>
+      </footer>
     </section>
-    <section id="reader">
-      <div class="kicker mono">04 <span></span> DOCUMENT ARCHIVE</div>
-      <h2>全文阅读器</h2>
+  </main>
+  <script>
+    // Keep chrome, chapter markers and the titanium backdrop on the same scroll sample.
+    (() => {
+      const root = document.documentElement;
+      const chapters = [...document.querySelectorAll('main > section')];
+      const links = [...document.querySelectorAll('.rail a')];
+      const rail = document.querySelector('.rail');
+      const header = document.querySelector('header');
+      let restoreEnd = false;
+      const key = 'anshi:bottom';
+      try {
+        restoreEnd = restoring && sessionStorage.getItem(key) === location.href;
+        sessionStorage.removeItem(key);
+        addEventListener('pagehide', () => {
+          const end = scrollY > 0 && document.scrollingElement.scrollHeight - scrollY - innerHeight <= 4;
+          try { if (end) sessionStorage.setItem(key,location.href); else sessionStorage.removeItem(key); } catch {}
+        });
+      } catch {}
+      const paint = () => {
+        const tops = chapters.map(el => el.getBoundingClientRect().top);
+        const last = tops.at(-1);
+        const active = tops.findLastIndex(top => top <= innerHeight * .42);
+        document.body.classList.toggle('scrolled',scrollY > 8);
+        document.body.classList.toggle('night',last < header.offsetHeight * .5);
+        rail.classList.toggle('dark',last < innerHeight * .5);
+        links.forEach((a,i) => i === active ? a.setAttribute('aria-current','location') : a.removeAttribute('aria-current'));
+        root.style.setProperty('--boundary',`${Math.max(-innerHeight,Math.min(innerHeight,last))}px`);
+      };
+      const reveal = () => {
+        if (restoreEnd) scrollTo({top:document.scrollingElement.scrollHeight,behavior:'instant'});
+        restoreEnd = false;
+        paint(); root.classList.remove('restoring-scroll');
+      };
+      addEventListener('scroll',paint,{passive:true});
+      addEventListener('resize',paint);
+      new ResizeObserver(paint).observe(document.querySelector('main'));
+      addEventListener('pageshow', () => requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (!restoreEnd) reveal();
+      })));
+      addEventListener('portfolio:ready', () => requestAnimationFrame(reveal), {once:true});
+      if (restoring) setTimeout(reveal,3500);
+      paint();
+    })();
+  </script>
+  <dialog id="note" aria-labelledby="note-title">
+    <form method="dialog"><span id="note-meta" class="mono" dir="ltr"></span><button aria-label="关闭" class="circle"><i data-icon="x"></i></button></form>
+    <h2 id="note-title"></h2><article id="note-body" class="prose"></article>
+  </dialog>
+  <dialog id="reader" aria-labelledby="reader-title">
+    <form method="dialog"><h2 id="reader-title">Open Brain 原始文档</h2><button aria-label="关闭" class="circle"><i data-icon="x"></i></button></form>
+    <div class="reader-nav">
       <div id="tabs"></div>
       <div class="tools">
         <span class="mono" id="filename"></span>
@@ -112,52 +153,9 @@
         <button id="copy-file" disabled><i data-icon="copy"></i>复制单篇</button>
         <a id="raw" target="_blank" rel="noopener">原始 .md<i data-icon="arrow-up-right"></i></a>
       </div>
-      <article id="paper" class="prose"></article>
-      <footer class="mono"><a href="#home">回到顶部<i data-icon="arrow-up"></i></a><a href="./llms.txt">/llms.txt<i data-icon="arrow-up-right"></i></a></footer>
-    </section>
-  </main>
-  <script>
-    // Scroll restoration can paint before the deferred application module loads.
-    (() => {
-      const kernel = document.querySelector('#kernel');
-      const actions = document.querySelector('.actions');
-      const updateHeader = () => {
-        const body = document.body;
-        const boundary = kernel.getBoundingClientRect().top / innerHeight;
-        body.classList.toggle('scrolled', scrollY > 8);
-        body.classList.toggle('away', actions.getBoundingClientRect().bottom < 84);
-        body.classList.toggle('night', boundary < .09);
-        document.documentElement.style.setProperty('--boundary', `${Math.min(125, Math.max(-25, boundary * 100))}vh`);
-      };
-      addEventListener('scroll', updateHeader, {passive: true});
-      addEventListener('resize', updateHeader);
-      const root = document.documentElement;
-      const revealHeader = () => { updateHeader(); root.classList.remove('restoring-scroll'); };
-      addEventListener('pageshow', () => {
-        // Give native scroll restoration a frame when no bottom restore is pending.
-        requestAnimationFrame(() => requestAnimationFrame(() => {
-          if (root.classList.contains('restoring-bottom')) {
-            // Keep navigation usable even if the module or a document stalls.
-            setTimeout(() => { if (root.classList.contains('restoring-bottom')) revealHeader(); }, 2500);
-          } else revealHeader();
-        }));
-      });
-      addEventListener('brain:documents-settled', () => {
-        if (!root.classList.contains('restoring-bottom')) return;
-        requestAnimationFrame(() => {
-          if (document.querySelector('#paper h1')) scrollTo({top:document.scrollingElement.scrollHeight, behavior:'instant'});
-          history.scrollRestoration = 'auto';
-          root.classList.remove('restoring-bottom');
-          revealHeader();
-        });
-      });
-      new ResizeObserver(updateHeader).observe(document.querySelector('main'));
-      updateHeader();
-    })();
-  </script>
-  <dialog aria-labelledby="note-title">
-    <form method="dialog"><span id="note-meta" class="mono" dir="ltr"><span id="note-number"></span><span id="note-date"></span></span><button aria-label="关闭" title="关闭" class="circle"><i data-icon="x"></i></button></form>
-    <h2 id="note-title"></h2><article id="note-body" class="prose"></article>
+    </div>
+    <article id="paper" class="prose"></article>
+    <div class="reader-exit"><a class="mono" href="./llms.txt" target="_blank" rel="noopener">/llms.txt<i data-icon="arrow-up-right"></i></a><button data-copy disabled><i data-icon="copy"></i>复制完整上下文给 AI</button></div>
   </dialog>
   <div role="status" id="toast"></div>
   <noscript>请开启 JavaScript 或<a href="./llms.txt">直接阅读完整纯文本</a>。</noscript>

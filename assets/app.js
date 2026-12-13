@@ -24,6 +24,7 @@ all('[data-icon]').forEach(i => i.replaceWith(icon(i.dataset.icon)));
 let toastTimer;
 function announce(message) {
   const toast = $('#toast');
+  ($('dialog[open]') || document.body).append(toast);
   toast.textContent = message;
   toast.classList.add('shown');
   clearTimeout(toastTimer);
@@ -37,7 +38,7 @@ async function copy(value, message) {
     field.value = value;
     field.readOnly = true;
     const previous = document.activeElement;
-    document.body.append(field);
+    ($('dialog[open]') || document.body).append(field);
     field.select();
     let copied = false;
     try { copied = document.execCommand('copy'); } catch { /* denied */ }
@@ -82,180 +83,186 @@ function section(heading) {
   return part;
 }
 const topic = (doc, label) => section(all('h2,h3',doc).find(h => text(h).includes(label)));
-function disclosure(title, body) {
-  const details = el('details');
-  const summary = el('summary');
-  summary.append(title, icon('chevron-down'));
-  const content = el('div','','prose');
-  content.append(body);
-  details.append(summary,content);
-  return details;
+
+const files = JSON.parse(text($('#manifest')));
+const groups = [1,2,3,4].map(i => files.filter(f => f.startsWith(num(i)+'_')).sort().reverse());
+const documents = new Map();
+function read(file) {
+  if (!documents.has(file)) {
+    const entry = load(file).then(source => ({source,doc:parse(source)}));
+    documents.set(file,entry);
+    entry.catch(() => documents.delete(file));
+  }
+  return documents.get(file);
 }
 
-function system(charter, log) {
-  const rows = all('tbody tr',log).map(tr => all('td',tr).map(text))
-    .filter(row => row.length >= 5 && !/🔒|仅本地|私有/.test(row[2]+row[1]));
-  $('#updated').textContent = rows.map(r => r[4]).sort().at(-1) || '';
-  for (const [name, type, state, next] of rows) {
-    const title = el('span',name);
-    const status = el('small',state.replace(/^[🟢🟡⚪🔴✅]\s*/u,''));
-    status.classList.toggle('running', /进行中|已完成/.test(state));
-    title.append(status);
-    $('#board').append(disclosure(title, `${type} · ${next}`));
-  }
-  const stages = all('ol > li', topic(charter,'工程里程碑'));
-  const labels = ['一','二','三'];
-  const active = stages.findIndex((_,i) => rows.some(r => r[1].includes('阶段'+labels[i]) && /未开始|待启动/.test(r[2])));
-  const current = active === -1 ? Math.max(0, ...labels.map((label,i) =>
-    rows.some(r => r[1].includes('阶段'+label) && /进行中/.test(r[2])) ? i : 0)) : Math.max(0,active-1);
-  stages.forEach((stage,i) => {
-    const name = text($('strong',stage)).split('：').at(-1).split('（')[0] || text(stage);
-    const label = el('span',name);
-    label.prepend(el('b',num(i+1),'mono'));
-    const item = disclosure(label, stage.querySelector('ul') || text(stage));
-    if (i <= current) item.classList.add('on');
-    $('#phases').append(item);
-  });
-  const latest = all('h2',log).filter(h => /^\d{4}-\d\d-\d\d/.test(text(h)))
-    .sort((a,b) => text(b).localeCompare(text(a)))[0];
-  const day = section(latest);
-  $('#day').textContent = text(latest);
-  for (const li of all('ol > li',topic(day,'今日核心主线'))) {
-    $('#goals').append(el('p',text($('strong',li)) || text(li)));
-  }
-  const list = topic(day, '待办清单');
-  const total = all('input',list).length;
-  const done = all('input:checked',list).length;
-  $('#tasks').append(disclosure(`待办清单　${done} / ${total}`, list));
-  $('#tasks details').open = true;
-}
-
-function notes(corpus) {
-  const dialog = $('dialog');
-  dialog.onclick = e => { if (e.clientX < dialog.getBoundingClientRect().left) dialog.close(); };
-  let count = 0;
-  for (const {doc} of corpus) {
-    let date = '';
-    for (const header of all('h2,h3',doc)) {
-      if (header.tagName === 'H2') { date = text(header); continue; }
-      const body = section(header);
-      const judgement = all('li',body).find(li => text(li).includes('核心判断'));
-      const summary = text(judgement).replace(/^核心判断\s*[：:]\s*/,'') || text(body);
-      const title = text(header).replace(/^\d+[.、]\s*/,'');
-      const number = num(++count);
-      const meta = `${number}   /   ${date}`;
-      const tile = el('button');
-      tile.append(el('span',meta,'mono'),icon('arrow-up-right'),el('strong',title),el('span',summary,'excerpt'));
-      tile.onclick = () => {
-        $('#note-number').textContent = `${number} /`;
-        $('#note-date').textContent = date;
-        $('#note-title').textContent = title;
-        $('#note-body').replaceChildren(body.cloneNode(true));
-        dialog.showModal();
-        dialog.scrollTop = 0;
-      };
-      $('#notes').append(tile);
-    }
-  }
-}
-
-function kernel(charter, pool) {
-  const principles = el('div','','principles');
-  all('li',topic(charter,'沟通原则')).forEach((li,i) => {
-    const name = $('strong',li);
-    const block = el('div');
-    block.append(el('small','P / '+num(i+1),'mono'),el('h3',text(name)),el('p',text(li).slice(text(name).length).replace(/^：/,'')));
-    principles.append(block);
-  });
-  $('#rules').append(principles,disclosure('标准软件工程执行流程', topic(charter,'标准软件工程执行流程')));
-  const radar = $('#radar');
-  const projects = $('ul',topic(pool,'工具与原型方向池'));
-  for (const item of [...(projects?.children || [])]) {
-    const title = $('strong', item);
-    title?.remove();
-    const body = document.createDocumentFragment();
-    body.append(...item.childNodes);
-    radar.append(disclosure(text(title),body));
-  }
-  radar.append(el('h3','在读书籍'),topic(pool,'在读书籍'),el('h3','信源雷达'));
-  const tags = el('div','','tags');
-  for (const source of all('li',topic(pool,'信源渠道'))) tags.append(el('span',text($('strong', source)) || text(source)));
-  radar.append(tags);
-  const buttons = all('.switches button');
-  buttons.forEach(button => button.onclick = () => {
-    for (const b of buttons) {
-      b.setAttribute('aria-pressed',String(b === button));
-      document.getElementById(b.getAttribute('aria-controls')).hidden = b !== button;
-    }
-  });
-}
-
-function reader(groups) {
-  const names = ['静态宪章','每日主线','动态语料库','作品与行动素材池'];
-  const months = $('#months');
-  for (const {file} of groups[2]) months.add(new Option(file.slice(-10,-3),file));
-  const copyFile = $('#copy-file');
-  function select(index) {
-    const entry = index === 2 ? groups[2].find(d => d.file === months.value) : groups[index][0];
-    months.hidden = index !== 2 || groups[2].length < 2;
-    all('#tabs button').forEach((btn,k) => btn.setAttribute('aria-pressed',String(k === index)));
+// The visitor page never mounts a complete source document. Read the requested tab only.
+const reader = $('#reader');
+const months = $('#months');
+const copyFile = $('#copy-file');
+for (const file of groups[2]) months.add(new Option(file.slice(-10,-3),file));
+let sequence = 0;
+async function select(index) {
+  const request = ++sequence;
+  const file = index === 2 ? months.value : groups[index][0];
+  months.hidden = index !== 2 || groups[2].length < 2;
+  all('#tabs button').forEach((btn,k) => btn.setAttribute('aria-pressed',String(k === index)));
+  $('#filename').textContent = file;
+  $('#raw').href = './' + encodeURIComponent(file);
+  $('#paper').textContent = '读取中…';
+  reader.scrollTop = 0;
+  copyFile.disabled = true;
+  try {
+    const entry = await read(file);
+    if (request !== sequence) return;
     $('#paper').replaceChildren(entry.doc.cloneNode(true));
-    $('#filename').textContent = entry.file;
-    $('#raw').href = './' + encodeURIComponent(entry.file);
-    copyFile.onclick = () => copy(entry.source, '已复制「'+names[index]+'」原文');
+    copyFile.onclick = () => copy(entry.source, '已复制 '+file);
     copyFile.disabled = false;
+  } catch {
+    if (request === sequence) $('#paper').textContent = '暂时无法读取，请重试或打开原始 .md。';
   }
-  names.forEach((name,index) => {
-    const button = el('button');
-    button.append(el('span',num(index+1),'mono'),name,icon('arrow-down-right'));
-    button.onclick = () => select(index);
-    $('#tabs').append(button);
-  });
-  months.onchange = () => select(2);
-  select(0);
+}
+['静态宪章','每日主线','动态语料库','作品与行动素材池'].forEach((name,index) => {
+  const button = el('button');
+  button.append(el('span',num(index+1),'mono'),name);
+  button.onclick = () => select(index);
+  $('#tabs').append(button);
+});
+months.onchange = () => select(2);
+reader.onclose = () => { ++sequence; $('#paper').replaceChildren(); };
+for (const modal of all('dialog')) {
+  modal.onclick = event => { if (event.target === modal && event.clientX < modal.getBoundingClientRect().left) modal.close(); };
+}
+function openDocument(i) {
+  reader.showModal();
+  select(i-1);
+}
+document.addEventListener('click', e => {
+  const opener = e.target.closest('[data-doc]');
+  if (opener) openDocument(Number(opener.dataset.doc));
+});
+
+function noteCards(doc) {
+  const dialog = $('#note');
+  let date = '', count = 0;
+  for (const header of all('h2,h3',doc)) {
+    if (header.tagName === 'H2') { date = text(header); continue; }
+    const body = section(header);
+    const judgement = all('li',body).find(li => text(li).includes('核心判断'));
+    if (!judgement) continue;
+    const summary = text(judgement).replace(/^核心判断\s*[：:]\s*/,'').split(/(?<=[。！？])/u)[0];
+    const title = text(header).replace(/^\d+[.、]\s*/,'');
+    // Leave operational notes and local file paths in the optional archive.
+    if (/private[\\/]|[a-z]:[\\/]|L[123]\b/i.test(title+summary)) continue;
+    const meta = `${num(++count)}   /   ${date}`;
+    const tile = el('button');
+    tile.append(el('span',meta,'mono'),icon('arrow-up-right'),el('strong',title),el('span',summary,'excerpt'));
+    tile.onclick = () => {
+      $('#note-meta').textContent = meta;
+      $('#note-title').textContent = title;
+      $('#note-body').replaceChildren(body.cloneNode(true));
+      dialog.showModal();
+      dialog.scrollTop = 0;
+    };
+    $('#selections').append(tile);
+    if (count === 4) break;
+  }
+  if (!count) $('#selections').textContent = '本月语料正在整理，可从「全部语料」阅读往期内容。';
 }
 
-const failure = () => { $('#error').hidden = false; };
+function linkFor(href, label, symbol, download=false) {
+  if (!href) return null;
+  const url = new URL(href,location.href);
+  if (url.protocol !== 'https:' && url.origin !== location.origin) return null;
+  const link = el('a',label);
+  link.href = url.href;
+  link.append(icon(symbol));
+  if (download && url.origin === location.origin) link.download = '';
+  else { link.target = '_blank'; link.rel = 'noopener'; }
+  return link;
+}
+function project(work) {
+  const {category,id,title,tagline,highlights,featured,status,playUrl,downloadUrl,repoUrl} = work;
+  const game = category === 'game';
+  const card = el('article','',`project ${category}${featured?' featured':''}`);
+  card.dataset.type = category;
+  const top = el('div','','project-label mono');
+  top.append(el('span',`${id}   /   ${game?'ARCADE':'AI SYSTEM'}`),el('span',status === '实验中'?'IN LAB · 即将上线':status,'state'));
+  const info = el('div','','info');
+  const tags = el('div','','tags');
+  for (const tag of highlights) tags.append(el('span',tag));
+  const actions = el('div','','project-actions');
+  if (status !== '实验中') {
+    if (playUrl === './llms.txt') {
+      const docs = el('button','原始文档');
+      docs.dataset.doc = '1';
+      docs.append(icon('book-open'));
+      actions.append(docs);
+    }
+    const play = linkFor(playUrl,game?'在线试玩':playUrl === './llms.txt'?'/llms.txt':'在线体验',game?'play':'arrow-up-right');
+    const download = linkFor(downloadUrl,game?'下载本地玩':'下载', 'arrow-down',true);
+    const repo = linkFor(repoUrl,'GitHub','arrow-up-right');
+    actions.append(...[play,download,repo].filter(Boolean));
+  }
+  info.append(el('h3',title),el('p',tagline),tags,actions);
+  const screen = el('div','','screen');
+  screen.setAttribute('aria-hidden','true');
+  const img = el('img');
+  img.src = `./assets/${game?'arcade':featured?'memory':'circuit'}.svg`;
+  img.alt = '';
+  screen.append(img);
+  card.append(top,info,screen);
+  return card;
+}
+function portfolio(works) {
+  const cards = works.map(project);
+  const filters = all('.filters button');
+  const host = $('#projects');
+  host.replaceChildren(...cards);
+  for (const button of filters) button.onclick = () => {
+    const filter = button.dataset.category;
+    for (const b of filters) b.setAttribute('aria-pressed',String(b === button));
+    for (const card of cards) card.hidden = filter !== 'all' && card.dataset.type !== filter;
+    host.classList.toggle('single', host.querySelectorAll('.project:not(.featured):not([hidden])').length === 1);
+  };
+}
+
 load('llms.txt').then(full => {
   $('.sync time').textContent = full.match(/最近同步：([\d :\-]+)/)?.[1] || '';
   all('[data-copy]').forEach(button => {
     button.disabled = false;
     button.onclick = () => copy(full, '已复制完整上下文 · llms.txt');
   });
-}).catch(failure);
-const files = JSON.parse(text($('#manifest')));
-Promise.all(files.map(async file => {
-  const source = await load(file);
-  return {file,source,doc:parse(source)};
-})).then(docs => {
-  const groups = [1,2,3,4].map(i => docs.filter(d => d.file.startsWith(num(i)+'_')));
-  reader(groups);
-  system(groups[0][0].doc, groups[1][0].doc);
-  notes(groups[2]);
-  kernel(groups[0][0].doc, groups[3][0].doc);
-  if (!document.documentElement.classList.contains('restoring-bottom') && ['#system','#field','#kernel','#reader'].includes(location.hash)) {
-    $(location.hash).scrollIntoView({behavior:'instant'});
-  }
-}).catch(failure).finally(() => dispatchEvent(new Event('brain:documents-settled')));
+}).catch(() => {
+  for (const b of all('[data-copy]')) b.hidden = true;
+  announce('暂时无法载入上下文，请打开 /llms.txt');
+});
+const worksReady = load('05_公开作品集.json').then(JSON.parse).then(portfolio).catch(() => {
+  $('#projects').textContent = '作品暂时无法载入，请刷新重试。';
+});
+const notesReady = read(groups[2][0]).then(({doc}) => noteCards(doc)).catch(() => {
+  $('#selections').textContent = '语料暂时无法载入，请刷新重试。';
+});
+read(groups[3][0]).then(({doc}) => {
+  const book = text($('li',topic(doc,'在读书籍'))).match(/《[^》]+》/u);
+  if (book) $('#book').textContent = book[0];
+}).catch(() => { /* Preserve the editorial caption when offline. */ });
+Promise.all([worksReady,notesReady]).then(() => {
+  const hash = location.hash;
+  if (!restoring && ['#works','#notes','#about'].includes(hash)) $(hash).scrollIntoView({behavior:'instant'});
+  if (hash === '#reader') openDocument(1);
+  dispatchEvent(new Event('portfolio:ready'));
+});
 
-const sections = all('main > section');
-const links = all('.rail a');
 const clamp = t => Math.min(1, Math.max(0,t));
 let scene, frame;
 function update() {
   frame = null;
-  const offsets = sections.map(s => s.getBoundingClientRect().top / innerHeight);
-  const index = offsets.filter(y => y < .42).length - 1;
-  links.forEach((a,i) => i === index ? a.setAttribute('aria-current','location') : a.removeAttribute('aria-current'));
-  const night = clamp((.78-offsets[3])/.66);
-  $('.rail').classList.toggle('dark', offsets[3] < .5);
-  const topology = $('.topology span').getBoundingClientRect();
-  const unfold = clamp((1-offsets[1])/.96);
-  const drift = clamp((1-offsets[2])/.82);
-  const read = clamp((1-offsets[4])/.84);
+  const unfold = clamp(scrollY / $('#home').offsetHeight);
+  const drift = clamp(1-$('#notes').getBoundingClientRect().top / innerHeight);
+  const night = clamp(1-$('#about').getBoundingClientRect().top / innerHeight);
   $('#shadow').style.opacity = 1-unfold;
-  $('#fallback').style.opacity = 1-unfold;
-  scene?.position({unfold,drift,night,read,topology});
+  scene?.position({unfold,drift,night});
 }
 function schedule() { if (!frame) frame = requestAnimationFrame(update); }
 addEventListener('scroll',schedule,{passive:true});
@@ -270,7 +277,7 @@ async function graphics() {
     return;
   }
   try {
-    const {init} = await import('./scene.js');
+    const {init} = await import('./scene.js?v=2');
     if (!reduce.matches) scene = init($('#space'),$('#instrument'),$('#motion'),icon);
     update();
   } catch { document.body.classList.remove('webgl'); }

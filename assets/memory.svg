@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 550 340" fill="none">
+ <defs>
+  <linearGradient id="plate" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a8c0d4" stop-opacity=".4"/><stop offset=".54" stop-color="#192632" stop-opacity=".84"/><stop offset="1" stop-color="#617386" stop-opacity=".48"/></linearGradient>
+  <radialGradient id="light"><stop stop-color="#ff5400" stop-opacity=".5"/><stop offset="1" stop-color="#ff5d09" stop-opacity="0"/></radialGradient>
+  <pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#e2f5ff" opacity=".74"/></pattern>
+  <pattern id="grid" width="24" height="12" patternUnits="userSpaceOnUse"><path d="M0 6 12 0 24 6 12 12Z" stroke="#d4e9ff" stroke-width=".5" opacity=".32"/></pattern>
+  <g id="plane" stroke-linejoin="round">
+    <path d="M-156 0 0 78 156 0 156 7 0 85-156 7Z" fill="#293441" stroke="#90a0aa"/>
+    <path d="M-156 0 0-78 156 0 0 78Z" fill="url(#plate)" stroke="#b0c6d7"/>
+    <path d="M-146 0 0-73 146 0 0 73Z" fill="url(#grid)"/>
+    <path d="M-138 0 0-69 138 0 0 69Z" stroke="#9fb7c9" stroke-width=".75" stroke-dasharray="4 4"/>
+    <path d="M-148 7 -102 30M45 59 81 41" stroke="#ff631f" stroke-width="3"/>
+    <path d="M-87 38 -65 49M16 74 36 64" stroke="#b4c4cf" stroke-width="3" stroke-dasharray="1 3"/>
+  </g>
+  <g id="cross" stroke="#c0d3df"><path d="M-4 0H4M0-4V4"/></g>
+ </defs>
+ <g transform="translate(277 160)">
+   <circle r="149" stroke="#cedce9" opacity=".24" stroke-dasharray="2 5"/>
+   <ellipse rx="235" ry="77" transform="rotate(-21)" stroke="#a5c5db" opacity=".55" stroke-dasharray="4 6"/>
+   <path d="M0-150V154M-239 0H239M-156-80V88M156-80V88" stroke="#c8d9eb" opacity=".35" stroke-dasharray="2 5"/>
+   <use href="#plane" y="59"/>
+   <path d="M-145 59 0 131 145 59 0-13Z" stroke="#ff631f" stroke-width="1.5"/>
+   <use href="#plane" y="17"/>
+   <use href="#plane" y="-25"/>
+   <ellipse cy="-25" rx="127" ry="75" fill="url(#light)"/>
+   <g stroke="#ff752d"><path d="M-82-25 0-66 82-25 0 16Z"/><path d="M-97-25 0-73 97-25 0 23Z" stroke-dasharray="2 3"/>
+   <path d="M-156-24V58M156-24V58M0 54V136" stroke-dasharray="2 4"/></g>
+   <g transform="translate(0 -71)" stroke="#ffad6b" stroke-linejoin="round">
+    <path d="M-43-16 0-38 43-16 0 6Z" fill="#ff8235"/>
+    <path d="M-43-16 0 6 0 52-43 30Z" fill="#fe5104"/><path d="M0 6 43-16V30L0 52Z" fill="#b63906"/>
+    <path d="M-43-16 0-38 43-16V30L0 52-43 30Z" fill="url(#dots)"/>
+    <path d="M-43-1 0 21 43-1M-43 14 0 36 43 14M-29 37V-8L14-30M29 37V-8L-14-30M-14 45V-1L29-23M14 45V-1L-29-23" stroke-width=".7"/>
+   </g>
+   <path stroke="#bfcbd9" d="M25-92 104-133H189M-114 48-182 82H-236" opacity=".74"/>
+   <g fill="#ff621e"><circle cx="25" cy="-92" r="3"/><circle cx="-114" cy="48" r="3"/><circle cx="203" cy="-95" r="4"/></g>
+   <use href="#cross" x="-222" y="-105"/><use href="#cross" x="202" y="109"/>
+   <g font-family="monospace" font-size="10" fill="#bfceda"><text x="115" y="-139">01 / CORE</text><text x="-235" y="97">02 / MEMORY</text></g>
+ </g>
+</svg>

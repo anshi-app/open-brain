@@ -119,31 +119,6 @@ function orbit(radius,tilt,angle,accent) {
   }};
 }
 
-function network() {
-  const group = new T.Group();
-  const agents = [];
-  const points = [];
-  for (let i=0;i<7;i++) {
-    const a = TAU*i/7+.1;
-    const end = v(1.1*Math.cos(a),1.1*Math.sin(a),0);
-    const color = i%3 ? 0x1d2936 : 0x079bd9;
-    const knot = new T.Mesh(new T.IcosahedronGeometry(.12,0),new T.MeshPhongMaterial({color,flatShading:true}));
-    knot.position.copy(end);
-    const pulse = ball(.025,basic(i%2 ? 0x159ddb : orange));
-    group.add(knot,pulse,line([v(),end],color,.8));
-    points.push(end);
-    agents.push({pulse,knot,end});
-  }
-  group.add(line([...points,points[0]],0x344758,.52,false,.02),line(ring(.55),0x477080,.48),line(ring(1.27),0x477080,.35));
-  return {group,move(t) {
-    group.rotation.z = t*.065;
-    agents.forEach(({pulse,knot,end},i) => {
-      pulse.position.copy(end).multiplyScalar((t*.31+i*.23)%1);
-      knot.rotation.set(t*.5,i+t*.24,0);
-    });
-  }};
-}
-
 function depth() {
   const group = new T.Group();
   const lattice = [];
@@ -152,11 +127,11 @@ function depth() {
     const x = Math.cos(a), y = Math.sin(a);
     lattice.push(v(x*.16,y*.16,0),v(x*2,y*2,0));
   }
-  group.add(line(lattice,0x5896ae,.33,true));
+  group.add(line(lattice,0xa8cddd,.36,true));
   for (let i=0;i<13;i++) {
     const loop = [];
     for (let j=0;j<=6;j++) loop.push(v(Math.cos(j*TAU/6),Math.sin(j*TAU/6),0));
-    group.add(line(loop,i%5===1 ? orange : 0x6ba1b8,.34));
+    group.add(line(loop,i%4===1 ? orange : 0x99c5e4,.34));
   }
   return {group,move(t) {
     group.rotation.z = t*.045;
@@ -164,7 +139,7 @@ function depth() {
       const phase = (i/13 + t*.039)%1;
       loop.scale.setScalar(.16+phase*phase*1.85);
       loop.rotation.z = phase*.7;
-      loop.material.opacity = .42*Math.sin(Math.PI*phase);
+      loop.material.opacity = (i%4===1 ? .94 : .56)*Math.sin(Math.PI*phase);
     });
   }};
 }
@@ -179,10 +154,10 @@ export function init(canvas,handle,control,icon) {
   camera.position.z = 3500;
   const light = new T.DirectionalLight(0xffffff,2.3);
   light.position.set(-4,6,3);
-  const rig = new T.Group(), globe = core(), net = network(), tunnel = depth();
+  const rig = new T.Group(), globe = core(), tunnel = depth();
   const paths = [orbit(1.58,1.22,.41,true),orbit(1.47,1.19,-.76,false)];
   const halo = line(ring(1.25),0x263340,.36,false,.017);
-  rig.add(globe,net.group,halo,...paths.map(p => p.node));
+  rig.add(globe,halo,...paths.map(p => p.node));
   scene.add(rig,tunnel.group,light,new T.AmbientLight(0xffffff,1.4));
   const dust = [];
   for (let i=0;i<1200;i++) {
@@ -223,8 +198,7 @@ export function init(canvas,handle,control,icon) {
     const rect = handle.getBoundingClientRect();
     size = rect.width;
     x = rect.left+size/2-w/2;
-    y = h/2-(rect.top+scrollY+rect.height/2);
-    if (w<=910) y+=scrollY;
+    y = h/2-rect.top-rect.height/2;
     document.querySelector('#shadow').style.top = `${h/2-y+size*.46}px`;
     request();
   }
@@ -233,17 +207,13 @@ export function init(canvas,handle,control,icon) {
     if (!state || stopped) return;
     const elapsed = Math.min(.05,(now-last)/1000);
     last = now;
-    const {unfold,drift,night,read,topology} = state;
-    const compact = w<=910;
-    const u = smooth(unfold), fade = 1-smooth(drift);
-    const travel = compact ? smooth(Math.min(1,Math.max(0,(unfold-.50)*3))) : u;
+    const {unfold,drift,night} = state;
+    const u = smooth(unfold);
     if (!paused && !drag) t+=elapsed;
     if (!paused) { sx = mix(sx,mx,.075); sy = mix(sy,my,.075); }
-    const radius = mix(size*.359,Math.min(w<=910 ? h*.14 : w*.139,h*.26,w*.28),u);
-    rig.position.set(mix(x,topology.left+topology.width/2-w/2,travel),mix(y,h/2-topology.top-topology.height/2,travel)+Math.sin(t*.76)*5*(1-u),0);
-    rig.scale.setScalar(radius*fade*(compact ? Math.abs(2*travel-1) : 1));
-    rig.visible = fade>.001 && rig.scale.x>.1;
-    globe.scale.setScalar(1-u*.69);
+    rig.position.set(x,y+Math.sin(t*.76)*5,0);
+    rig.scale.setScalar(size*.359*(1-u*.37));
+    rig.visible = unfold < 1;
     const spin = t*.095+.38+sx*.31+rot;
     globe.rotation.set(.22+sy*.24+tilt+u*1.6,spin+u*2,.14+sx*.07);
     const degrees = Math.round(spin/TAU*360);
@@ -257,18 +227,28 @@ export function init(canvas,handle,control,icon) {
       p.node.visible = u<.95;
       p.move(t);
     }
-    net.group.visible = u>.01;
-    net.group.scale.setScalar(u);
-    net.move(t);
-    frames.visible = drift>0 && night<1;
-    wire.opacity = drift*(1-night)*.098;
+    frames.visible = unfold>0 && night<1;
+    wire.opacity = unfold*(1-night)*(.028+.038*drift);
     if (frames.visible) frames.children.forEach((item,i) => item.rotation.set(t*.045+i,t*.07+i*.2,i*.3));
-    tunnel.group.visible = night>0 && read<1;
-    tunnel.group.position.set(w*.22,0,0);
-    tunnel.group.scale.setScalar(Math.max(w,h)*.55*(1-.6*read)*night);
-    if (tunnel.group.visible) tunnel.move(t);
-    renderer.render(scene,camera);
-    if (!paused && read<1) request();
+    tunnel.group.visible = night>0;
+    if (tunnel.group.visible) {
+      // Keep the tunnel inside the last scene, never behind the light notes.
+      tunnel.group.position.set(w*.27,h*(night-1)+h*.1,0);
+      tunnel.group.scale.setScalar(Math.max(w,h)*.48);
+      tunnel.move(t);
+      renderer.clear();
+      renderer.autoClear = false;
+      tunnel.group.visible = false;
+      renderer.render(scene,camera);
+      frames.visible = false;
+      tunnel.group.visible = true;
+      renderer.setScissor(0,0,w,h*night);
+      renderer.setScissorTest(true);
+      renderer.render(scene,camera);
+      renderer.setScissorTest(false);
+      renderer.autoClear = true;
+    } else renderer.render(scene,camera);
+    if (!paused) request();
   }
   listen(window,'pointermove',e => {
     if (paused || !state || state.unfold>=1) return;

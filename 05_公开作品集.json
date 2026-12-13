@@ -1,0 +1,38 @@
+[
+  {
+    "id": "01",
+    "title": "Open Brain · szy.wiki",
+    "category": "tool",
+    "status": "开源中",
+    "tagline": "把个人上下文存成纯文本，换个 AI 也能接着做。本站是它的 3D 入口。",
+    "highlights": ["Markdown", "多 Agent 记忆", "Three.js"],
+    "featured": true,
+    "playUrl": "./llms.txt",
+    "downloadUrl": "",
+    "repoUrl": "https://github.com/anshi-app/open-brain"
+  },
+  {
+    "id": "02",
+    "title": "Agent 效率工具集",
+    "category": "tool",
+    "status": "实验中",
+    "tagline": "把日常反复做的事写成小工具和多 Agent 协作脚本。正在整理、脱敏，将陆续开源。",
+    "highlights": ["工作流自动化", "多 Agent 协作"],
+    "featured": false,
+    "playUrl": "",
+    "downloadUrl": "",
+    "repoUrl": ""
+  },
+  {
+    "id": "03",
+    "title": "Web Arcade · 独立小游戏实验",
+    "category": "game",
+    "status": "实验中",
+    "tagline": "用纯前端做轻量的交互小游戏。首批作品上线后，可以在浏览器里即点即玩，也能下载到本地。",
+    "highlights": ["纯前端", "在线试玩", "离线运行"],
+    "featured": false,
+    "playUrl": "",
+    "downloadUrl": "",
+    "repoUrl": ""
+  }
+]
