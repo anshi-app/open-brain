@@ -170,14 +170,14 @@ function noteCards(doc) {
   if (!count) $('#selections').textContent = '本月语料正在整理，可从「全部语料」阅读往期内容。';
 }
 
-function linkFor(href, label, symbol, download=false) {
+function linkFor(href, label, symbol, download=false, filename='') {
   if (!href) return null;
   const url = new URL(href,location.href);
   if (url.protocol !== 'https:' && url.origin !== location.origin) return null;
   const link = el('a',label);
   link.href = url.href;
   link.append(icon(symbol));
-  if (download && url.origin === location.origin) link.download = '';
+  if (download && url.origin === location.origin) link.download = filename;
   else { link.target = '_blank'; link.rel = 'noopener'; }
   return link;
 }
@@ -200,7 +200,8 @@ function project(work) {
       actions.append(docs);
     }
     const play = linkFor(playUrl,game?'在线试玩':playUrl === './llms.txt'?'/llms.txt':'在线体验',game?'play':'arrow-up-right');
-    const download = linkFor(downloadUrl,game?'下载本地玩':'下载', 'arrow-down',true);
+    const dlName = downloadUrl.toLowerCase().endsWith('.html') ? `${title.replace(/[\\/:*?"<>|·\s]+/g,'-').replace(/^-|-$/g,'')}.html` : '';
+    const download = linkFor(downloadUrl,game?'下载本地玩':'下载', 'arrow-down',true,dlName);
     const repo = linkFor(repoUrl,'GitHub','arrow-up-right');
     actions.append(...[play,download,repo].filter(Boolean));
   }

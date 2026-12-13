@@ -13,26 +13,26 @@
   },
   {
     "id": "02",
-    "title": "Agent 效率工具集",
+    "title": "方案拼图",
     "category": "tool",
-    "status": "实验中",
-    "tagline": "把日常反复做的事写成小工具和多 Agent 协作脚本。正在整理、脱敏，将陆续开源。",
-    "highlights": ["工作流自动化", "多 Agent 协作"],
+    "status": "在线试玩",
+    "tagline": "单文件离线 HTML 可视化拼装器。支持模块拖拽排序、分组下钻、细调文字/图片/样式，并导出干净 HTML 或 .pintu 工程。",
+    "highlights": ["单文件离线", "可视化拼装", "CSP 沙箱隔离"],
     "featured": false,
-    "playUrl": "",
-    "downloadUrl": "",
+    "playUrl": "./tools/pintu.html",
+    "downloadUrl": "./tools/pintu.html",
     "repoUrl": ""
   },
   {
     "id": "03",
-    "title": "Web Arcade · 独立小游戏实验",
+    "title": "飞跃群岛 · ISLAND DASH",
     "category": "game",
-    "status": "实验中",
-    "tagline": "用纯前端做轻量的交互小游戏。首批作品上线后，可以在浏览器里即点即玩，也能下载到本地。",
-    "highlights": ["纯前端", "在线试玩", "离线运行"],
+    "status": "在线试玩",
+    "tagline": "零依赖单文件 3D 飞行穿环小游戏。内置程序化低多边形海岛、四时段天色、合成器音效与 6 款机库涂装，支持键鼠与触屏。",
+    "highlights": ["Three.js 3D", "在线试玩", "单文件离线"],
     "featured": false,
-    "playUrl": "",
-    "downloadUrl": "",
+    "playUrl": "./games/island-dash.html",
+    "downloadUrl": "./games/island-dash.html",
     "repoUrl": ""
   }
 ]
